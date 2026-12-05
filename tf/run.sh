@@ -1,19 +1,19 @@
 #!/bin/sh
 # tf [-p dir] <terraform args>             terraform under sops exec-env <dir>/secrets.sops.env (plain terraform without that file)
 # tf [-p dir] tenant ...                  see tf-tenant
-# <dir>: -p, else package.json .config.terraform.path, else $TF_ROOT, else the current directory.
+# <dir>: -p, else package.json .config.terraform.root, else $TF_ROOT, else the current directory.
 . zz-colors
 
 set -e
 
 eval $(
     zz-args "Terraform under sops exec-env, with tenant helpers" $0 "$@" <<-help
-        p   path    root    Terraform directory (default: package.json .config.terraform.path, \$TF_ROOT, then the current directory)
+        p   path    root    Terraform directory (default: package.json .config.terraform.root, \$TF_ROOT, then the current directory)
         #   args    args    terraform arguments, or: tenant init|plan|apply|output [tenant] / tenant set <tenant>
 help
 )
 
-[ -n "$root" ] || root=$(jq -r '.config.terraform.path // empty' package.json 2>/dev/null || true)
+[ -n "$root" ] || root=$(jq -r '.config.terraform.root // empty' package.json 2>/dev/null || true)
 root=${root:-${TF_ROOT:-.}}
 
 quote() { printf "'%s'" "$(printf %s "$1" | sed "s/'/'\\\\''/g")"; }
