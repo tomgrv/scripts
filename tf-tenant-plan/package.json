@@ -1,6 +1,6 @@
 {
   "name": "@tomgrv/scripts-tf-tenant-plan",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "terraform plan for one tenant, saved to its tenant.tfplan",
   "bin": {
     "tf-tenant-plan": "run.sh"

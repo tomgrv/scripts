@@ -1,6 +1,6 @@
 {
   "name": "@tomgrv/scripts-tf-tenant-init",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "terraform init for one tenant",
   "bin": {
     "tf-tenant-init": "run.sh"
