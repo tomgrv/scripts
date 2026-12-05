@@ -1,6 +1,6 @@
 {
   "name": "@tomgrv/scripts",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "Reusable POSIX shell scripts shared across tomgrv devcontainer-features and vps",
   "license": "MIT",
   "scripts": {
@@ -76,6 +76,14 @@
     "systemd-service",
     "helm-repo",
     "helm-install",
+    "tf",
+    "tf-tenant",
+    "tf-tenant-get",
+    "tf-tenant-set",
+    "tf-tenant-init",
+    "tf-tenant-plan",
+    "tf-tenant-apply",
+    "tf-tenant-output",
     "feature",
     "feature-context",
     "edit-script",

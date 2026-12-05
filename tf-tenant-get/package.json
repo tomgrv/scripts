@@ -1,0 +1,15 @@
+{
+  "name": "@tomgrv/scripts-tf-tenant-get",
+  "version": "6.1.0",
+  "description": "Print the tenant to use: the argument, else the stored one",
+  "bin": {
+    "tf-tenant-get": "run.sh"
+  },
+  "scripts": {
+    "test": "bats test.bats"
+  },
+  "peerDependencies": {
+    "@tomgrv/scripts-zz-log": "*"
+  },
+  "private": true
+}
