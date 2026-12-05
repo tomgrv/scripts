@@ -16,7 +16,7 @@ tf plan
 tf -p infra apply -auto-approve
 ```
 
-`<dir>` is `-p <dir>`, else `package.json` `.terraform.root`, else `$TF_ROOT`, else the current directory. Terraform runs as `sops exec-env <dir>/secrets.sops.env "terraform -chdir=<dir> ..."`, so the variables of that age-encrypted file (provider tokens, `TF_VAR_*`) reach it. Without that file, terraform runs directly.
+`<dir>` is `-p <dir>`, else `package.json` `.config.terraform.root`, else `$TF_ROOT`, else the current directory. Terraform runs as `sops exec-env <dir>/secrets.sops.env "terraform -chdir=<dir> ..."`, so the variables of that age-encrypted file (provider tokens, `TF_VAR_*`) reach it. Without that file, terraform runs directly.
 
 ## Tests
 
