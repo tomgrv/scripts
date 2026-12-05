@@ -43,8 +43,8 @@ teardown() {
     [ "$output" = "terraform -chdir=infra plan" ]
 }
 
-@test "tf reads the root from package.json .terraform.path" {
-    echo "{\"terraform\":{\"path\":\"iac\"}}" >package.json
+@test "tf reads the root from package.json .terraform.root" {
+    echo "{\"terraform\":{\"root\":\"iac\"}}" >package.json
     run tf plan
     [ "$output" = "terraform -chdir=iac plan" ]
 }
