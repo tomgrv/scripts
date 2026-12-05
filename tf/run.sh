@@ -1,5 +1,5 @@
 #!/bin/sh
-# tf [-p dir] <terraform args>             terraform under sops exec-env <dir>/secrets.sops.env
+# tf [-p dir] <terraform args>             terraform under sops exec-env <dir>/secrets.sops.env (plain terraform without that file)
 # tf [-p dir] tenant ...                  see tf-tenant
 # <dir>: -p, else package.json .config.terraform.path, else $TF_ROOT, else the current directory.
 . zz-colors
@@ -21,7 +21,11 @@ quote() { printf "'%s'" "$(printf %s "$1" | sed "s/'/'\\\\''/g")"; }
 tf() {
     args=
     for a in "$@"; do args="$args $(quote "$a")"; done
-    sops exec-env "$root/secrets.sops.env" "terraform -chdir=$(quote "$root")$args"
+    if [ -f "$root/secrets.sops.env" ]; then
+        sops exec-env "$root/secrets.sops.env" "terraform -chdir=$(quote "$root")$args"
+    else
+        eval "terraform -chdir=$(quote "$root")$args"
+    fi
 }
 
 if [ "$1" = "tenant" ]; then
