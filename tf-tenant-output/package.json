@@ -1,0 +1,16 @@
+{
+  "name": "@tomgrv/scripts-tf-tenant-output",
+  "version": "6.0.0",
+  "description": "terraform output for one tenant",
+  "bin": {
+    "tf-tenant-output": "run.sh"
+  },
+  "scripts": {
+    "test": "bats test.bats"
+  },
+  "peerDependencies": {
+    "@tomgrv/scripts-tf": "*",
+    "@tomgrv/scripts-tf-tenant-get": "*"
+  },
+  "private": true
+}

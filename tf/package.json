@@ -1,0 +1,17 @@
+{
+  "name": "@tomgrv/scripts-tf",
+  "version": "6.0.0",
+  "description": "Run terraform under sops exec-env, with tenant helpers",
+  "bin": {
+    "tf": "run.sh"
+  },
+  "scripts": {
+    "test": "bats test.bats"
+  },
+  "peerDependencies": {
+    "@tomgrv/scripts-zz-args": "*",
+    "@tomgrv/scripts-zz-log": "*",
+    "@tomgrv/scripts-tf-tenant": "*"
+  },
+  "private": true
+}

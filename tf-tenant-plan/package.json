@@ -1,0 +1,16 @@
+{
+  "name": "@tomgrv/scripts-tf-tenant-plan",
+  "version": "6.0.0",
+  "description": "terraform plan for one tenant, saved to its tenant.tfplan",
+  "bin": {
+    "tf-tenant-plan": "run.sh"
+  },
+  "scripts": {
+    "test": "bats test.bats"
+  },
+  "peerDependencies": {
+    "@tomgrv/scripts-tf": "*",
+    "@tomgrv/scripts-tf-tenant-get": "*"
+  },
+  "private": true
+}
