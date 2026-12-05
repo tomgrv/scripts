@@ -151,6 +151,9 @@ own, or installed from npm: `npm install --save-dev ./json-validate`.
 | `systemd-service`   | enable or disable systemd units and check they run                         |
 | `helm-repo`         | add and refresh Helm repositories, failing with a clear message            |
 | `helm-install`      | install or upgrade a Helm release with progress and diagnostics            |
+| `tf`                | run terraform under `sops exec-env` of `<dir>/secrets.sops.env`            |
+| `tf-tenant`         | dispatch to `tf-tenant-<subcommand>` (`init`, `plan`, `apply`, `output`, `set`) |
+| `tf-tenant-get`     | print the tenant to use: the argument, else the one stored by `set`        |
 | `feature`           | dispatch to `feature-<subcommand>` (`install`, `configure`, `context`)     |
 | `feature-context`   | resolve a feature's source/target dirs from the calling script             |
 | `edit-script`       | copy an installed script locally and open it for editing                   |
