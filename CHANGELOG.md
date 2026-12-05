@@ -1,5 +1,24 @@
 # Changelog
 
+## 6.2.0 (2026-12-05)
+
+*Commits from: v6.1.0..HEAD*
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v6.1.0' into develop
+### 📦 scripts-tf changes
+
+#### Features
+
+- ✨ run terraform directly when there is no secrets.sops.env (#110)
+
+#### Other changes
+
+- ♻️ rename terraform path to root in package.json config (#111)
+
 ## 6.1.0 (2026-12-05)
 
 *Commits from: v6.0.0..HEAD*
@@ -1042,6 +1061,7 @@ _Commits from: 1f8f641ab8346b0a06735380ec9553077d56304f..HEAD_
 #### Other changes
 
 - install a script's config/ dir alongside it in the bin dir
+
 
 
 

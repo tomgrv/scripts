@@ -24,6 +24,16 @@ teardown() {
     [ "$status" -eq 0 ]
 }
 
+@test "tf runs terraform without sops when there is no secrets file" {
+    mkdir infra
+    run tf -p infra plan
+    [ "$output" = "terraform -chdir=infra plan" ]
+    touch infra/secrets.sops.env
+    printf '#!/bin/sh\necho "sops $*"\n' | stub_script sops
+    run tf -p infra plan
+    [[ "$output" == "sops exec-env infra/secrets.sops.env "* ]]
+}
+
 @test "tf wraps terraform in the chosen root" {
     run tf apply -auto-approve
     [ "$output" = "terraform -chdir=. apply -auto-approve" ]
@@ -33,8 +43,8 @@ teardown() {
     [ "$output" = "terraform -chdir=infra plan" ]
 }
 
-@test "tf reads the root from package.json .config.terraform.path" {
-    echo "{\"config\":{\"terraform\":{\"path\":\"iac\"}}}" >package.json
+@test "tf reads the root from package.json .config.terraform.root" {
+    echo "{\"config\":{\"terraform\":{\"root\":\"iac\"}}}" >package.json
     run tf plan
     [ "$output" = "terraform -chdir=iac plan" ]
 }
