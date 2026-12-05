@@ -1,6 +1,6 @@
 {
   "name": "@tomgrv/scripts-tf-tenant-get",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "Print the tenant to use: the argument, else the stored one",
   "bin": {
     "tf-tenant-get": "run.sh"

@@ -1,6 +1,6 @@
 {
   "name": "@tomgrv/scripts-tf-tenant",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "Dispatch to tf-tenant-<subcommand> utilities",
   "bin": {
     "tf-tenant": "run.sh"

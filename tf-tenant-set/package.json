@@ -1,6 +1,6 @@
 {
   "name": "@tomgrv/scripts-tf-tenant-set",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "Remember (or forget) the Terraform tenant",
   "bin": {
     "tf-tenant-set": "run.sh"

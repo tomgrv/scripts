@@ -1,6 +1,6 @@
 {
   "name": "@tomgrv/scripts-tf-tenant-apply",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "terraform apply of a tenant's saved plan",
   "bin": {
     "tf-tenant-apply": "run.sh"
