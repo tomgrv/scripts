@@ -52,6 +52,7 @@
     "zz-require",
     "zz-fetch",
     "zz-vars",
+    "zz-key",
     "zz-setup",
     "zz-step",
     "zz-interactive",
