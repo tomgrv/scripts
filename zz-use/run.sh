@@ -77,8 +77,8 @@ default_repo_url='https://github.com/{ORIGIN}/archive/{REF}.tar.gz'
 ZZ_USE_REPO_URL="${ZZ_USE_REPO_URL:-$default_repo_url}"
 ZZ_CACHE_DIR="${ZZ_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/zz_scripts}"
 # Minutes before a cached archive for a mutable ref (a branch like "main",
-# or npm's "latest") is refetched; 0 = never expire. Immutable refs (a
-# version tag or commit sha) never expire.
+# or npm's "latest") or a floating tag (v6, v6.2) is refetched; 0 = never
+# expire. Immutable refs (an exact version tag like v6.2.0, or a commit sha) never expire.
 ZZ_CACHE_TTL="${ZZ_CACHE_TTL:-1440}"
 
 # --- functions: resolve a source, install scripts and tools, then use_tools.
@@ -156,13 +156,14 @@ ensure_jq() {
     command -v jq >/dev/null 2>&1
 }
 
-# True if <ref> names something that never moves: a version tag
-# (v1.2.3 / 1.2.3) or a commit sha.
+# True if <ref> names something that never moves: an exact version tag
+# (v1.2.3 / 1.2.3) or a commit sha. A floating major or minor tag (v6, v6.2)
+# moves with each release, so it expires with ZZ_CACHE_TTL like a branch.
 is_ref_immutable() {
     local ref="$1" # tag, branch or commit to classify (mandatory)
 
     case "$ref" in
-    v[0-9]* | [0-9]*.[0-9]*) return 0 ;;
+    v[0-9]*.[0-9]*.[0-9]* | [0-9]*.[0-9]*.[0-9]*) return 0 ;;
     esac
     printf '%s' "$ref" | grep -Eq '^[0-9a-f]{7,40}$'
 }
@@ -630,8 +631,14 @@ use_tools() {
                 *)
                     stamp=$(get_stamp_path "$have_path" "$tool")
                     if [ "$(cat "$stamp" 2>/dev/null)" = "${origin}@${ref}" ]; then
-                        zz-log d "{Purple $tool} already installed from {B ${origin}@${ref}}"
-                        continue
+                        # A floating pin (v6, a branch) is refreshed like the default ref once its stamp expires.
+                        if [ -n "$ref" ] && [ "$ZZ_CACHE_TTL" -ne 0 ] && ! is_ref_immutable "$ref" \
+                            && [ -n "$(find "$stamp" -mmin "+${ZZ_CACHE_TTL}" 2>/dev/null)" ]; then
+                            refresh=1
+                        else
+                            zz-log d "{Purple $tool} already installed from {B ${origin}@${ref}}"
+                            continue
+                        fi
                     fi
                     ;;
                 esac

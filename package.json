@@ -1,6 +1,6 @@
 {
   "name": "@tomgrv/scripts",
-  "version": "6.2.0",
+  "version": "6.3.0",
   "description": "Reusable POSIX shell scripts shared across tomgrv devcontainer-features and vps",
   "license": "MIT",
   "scripts": {
@@ -52,6 +52,7 @@
     "zz-require",
     "zz-fetch",
     "zz-vars",
+    "zz-key",
     "zz-setup",
     "zz-step",
     "zz-interactive",

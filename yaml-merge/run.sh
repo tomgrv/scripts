@@ -25,8 +25,6 @@ if ! yq --version 2>&1 | grep -q 'mikefarah'; then
     exit 1
 fi
 
-indent=${indent:-2}
-
 if [ ! -f "$target" ]; then
     zz-log e "Target file {U $target} not found"
     exit 1
@@ -34,6 +32,22 @@ elif ! yq_err=$(yq -o=json . "$target" 2>&1 >/dev/null); then
     zz-log e "Target file {U $target} is not a valid YAML: $yq_err"
     exit 1
 fi
+
+if [ -z "${indent:-}" ]; then
+    # Infer the target's indentation when -i was not supplied.
+    indent=$(awk '
+        {
+            line=$0
+            sub(/^[ ]*/, "", line)
+            if (line == "" || line ~ /^#/) next
+            match($0, /^[ ]*/)
+            width=RLENGTH
+            if (width > 0 && (indent == "" || width < indent)) indent=width
+        }
+        END { if (indent != "") print indent }
+    ' "$target")
+fi
+indent=${indent:-2}
 
 if [ "$source" = "-" ]; then
     source=/dev/stdin
@@ -94,6 +108,12 @@ def merge($a; $b):
 
 merge($a; $b)
 ' | yq -p=json -o=yaml -P . >"$tmp/merged"
+
+# Keep ambiguous JSON string values quoted; JSON/YAML transcoding otherwise
+# can render values such as "yes" as an unquoted scalar.
+yq -i -P \
+    '(.. | select(tag == "!!str") | select(. == "y" or . == "yes" or . == "n" or . == "no" or . == "true" or . == "false" or . == "on" or . == "off")) style="double"' \
+    "$tmp/merged"
 
 # jq only computes the merged values; overlay them onto the original target
 # (yq "merge files" idiom) so its comments, key order and flow/block styles
