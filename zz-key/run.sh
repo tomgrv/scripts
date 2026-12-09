@@ -1,6 +1,7 @@
 #!/bin/sh
 # zz-key <file> <key> [legacy-key...] — print the value of the first of the
-# dotted keys (config.terraform.root) found in a JSON file, so a renamed
+# dotted keys (config.terraform.root) found in a JSON file (strings raw, arrays
+# and objects as compact JSON, false and 0 as is), so a renamed
 # key keeps working for one major: a legacy key answering warns once.
 # A missing file or key prints nothing and exits 0, like `jq '.k // empty'`.
 set -e
@@ -22,7 +23,7 @@ help
 
 first=1
 for key in "$@"; do
-    value=$(jq -r --arg k "$key" 'getpath($k | split(".")) // empty' "$file" 2>/dev/null) || value=""
+    value=$(jq -rc --arg k "$key" 'getpath($k | split(".")) | select(. != null)' "$file" 2>/dev/null) || value=""
     if [ -n "$value" ]; then
         [ "$first" -eq 1 ] || zz-log w "{B $key} in $file is deprecated, use {B $1}"
         printf '%s\n' "$value"

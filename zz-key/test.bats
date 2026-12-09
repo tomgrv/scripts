@@ -49,3 +49,26 @@ teardown() {
     run zz-key p.json
     [ "$status" -ne 0 ]
 }
+
+@test "zz-key prints an array or an object as compact JSON" {
+    echo '{"config":{"inputs":{"a":{"q":"x"}},"ports":[{"name":"web","port":80}]}}' >p.json
+    run zz-key p.json config.ports
+    [ "$output" = '[{"name":"web","port":80}]' ]
+    run zz-key p.json config.inputs
+    [ "$output" = '{"a":{"q":"x"}}' ]
+}
+
+@test "zz-key falls back from a missing key to a legacy array, with a warning" {
+    echo '{"config":{"input":[{"var":"A"}]}}' >p.json
+    run zz-key p.json config.inputs config.input
+    [[ "$output" == *'[{"var":"A"}]'* ]]
+    [[ "$output" == *deprecated* ]]
+}
+
+@test "zz-key keeps false and 0 values" {
+    echo '{"a":{"b":false,"c":0}}' >p.json
+    run zz-key p.json a.b a.c
+    [ "$output" = false ]
+    run zz-key p.json a.c
+    [ "$output" = 0 ]
+}
