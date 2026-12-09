@@ -1,5 +1,26 @@
 # Changelog
 
+## 6.3.0 (2026-12-09)
+
+*Commits from: v6.2.0..HEAD*
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v6.2.0' into develop
+### 📦 scripts-yaml-merge changes
+
+#### Features
+
+- ✨ preserve target indentation
+
+### 📦 scripts-zz-key changes
+
+#### Features
+
+- ✨ add zz-key legacy-key helper and refresh floating major tags (#112)
+
 ## 6.2.0 (2026-12-05)
 
 *Commits from: v6.1.0..HEAD*
@@ -1097,5 +1118,6 @@ _Commits from: 1f8f641ab8346b0a06735380ec9553077d56304f..HEAD_
 
 
 
+
 ---
-*Generated on 2026-12-05 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*
+*Generated on 2026-12-09 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*
