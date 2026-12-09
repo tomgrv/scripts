@@ -49,6 +49,13 @@ teardown() {
     [ "$output" = "terraform -chdir=iac plan" ]
 }
 
+@test "tf still reads the legacy .config.terraform.path, with a warning" {
+    echo "{\"config\":{\"terraform\":{\"path\":\"iac\"}}}" >package.json
+    run tf plan
+    [[ "$output" == *"terraform -chdir=iac plan"* ]]
+    [[ "$output" == *deprecated* ]]
+}
+
 @test "tf tenant dispatches to tf-tenant with the root" {
     run tf -p infra tenant plan acme
     [ "$status" -eq 0 ]

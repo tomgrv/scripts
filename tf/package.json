@@ -10,6 +10,7 @@
   },
   "peerDependencies": {
     "@tomgrv/scripts-zz-args": "*",
+    "@tomgrv/scripts-zz-key": "*",
     "@tomgrv/scripts-zz-log": "*",
     "@tomgrv/scripts-tf-tenant": "*"
   },

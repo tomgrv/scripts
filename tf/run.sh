@@ -13,7 +13,7 @@ eval $(
 help
 )
 
-[ -n "$root" ] || root=$(jq -r '.config.terraform.root // empty' package.json 2>/dev/null || true)
+[ -n "$root" ] || root=$(zz-key package.json config.terraform.root config.terraform.path || true)
 root=${root:-${TF_ROOT:-.}}
 
 quote() { printf "'%s'" "$(printf %s "$1" | sed "s/'/'\\\\''/g")"; }
