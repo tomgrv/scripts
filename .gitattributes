@@ -16,3 +16,4 @@ CHANGELOG.md export-ignore
 .gemini export-ignore
 *.yaml merge=yaml
 *.yml merge=yaml
+.env.sops diff=sopsdiffer
