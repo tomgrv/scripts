@@ -8,7 +8,6 @@
 eval $(
     zz-args "Configure a feature" $0 "$@" <<help
     s source    source      Force source directory
-    v variant   variant     Comma-separated variants to deploy (default: the ones feature-install saved)
     - arg       arg         Feature name
 help
 )
@@ -352,35 +351,6 @@ EOF
     fi
 fi
 
-# --- step: seeds, then the stubs-<variant>/ and seeds-<variant>/ of each variant.
-# seeds are copied only where nothing exists yet: the repo owns them afterwards. A variant's
-# stubs are deployed like stubs/ (merge, .clean), by running this script on that folder.
-variants=${variant:-$(cat "$source/variant" 2>/dev/null)}
-
-seed_dir() {
-    [ -d "$1" ] || return 0
-    (cd "$1" && find . -type f | sed 's|^\./||') | while read -r file; do
-        [ -e "$file" ] && continue
-        mkdir -p "$(dirname "$file")" && cp -p "$1/$file" "$file" && zz-log - "Seeded {U $file}"
-    done
-}
-
-seed_dir "$source/seeds"
-for name in $(echo "$variants" | tr ',' ' '); do
-    if [ ! -d "$source/stubs-$name" ] && [ ! -d "$source/seeds-$name" ]; then
-        zz-log e "Unknown variant {B $name} for {Purple $feature}: no stubs-$name/ or seeds-$name/"
-        variant_failed=1
-        continue
-    fi
-    seed_dir "$source/seeds-$name"
-    if [ -d "$source/stubs-$name" ]; then
-        tmp=$(mktemp -d)
-        mkdir -p "$tmp/$feature-$name"
-        cp -a "$source/stubs-$name" "$tmp/$feature-$name/stubs" && feature-configure -s "$tmp/$feature-$name" "$feature-$name" || variant_failed=1
-        rm -rf "$tmp"
-    fi
-done
-
 # --- step: run the feature's configure-*.sh lifecycle scripts, from the
 # repository top level only
 if [ "$(pwd)" = "$(git rev-parse --show-toplevel)" ]; then
@@ -409,9 +379,8 @@ else
 fi
 
 # --- step: done
-if [ -n "$deploy_failed$scripts_failed$variant_failed" ]; then
+if [ -n "$deploy_failed$scripts_failed" ]; then
     zz-log e "Configured feature <{Purple $feature}> with errors"
 else
     zz-log s "Configured feature <{Purple $feature}>"
 fi
-[ -z "$variant_failed" ] || exit 1
