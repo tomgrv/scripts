@@ -414,4 +414,5 @@ if [ -n "$deploy_failed$scripts_failed$variant_failed" ]; then
 else
     zz-log s "Configured feature <{Purple $feature}>"
 fi
-[ -z "$variant_failed" ] || exit 1
+# a variant's own deployment runs this script again: its failures must reach the caller
+[ -z "$deploy_failed$scripts_failed$variant_failed" ] || exit 1
