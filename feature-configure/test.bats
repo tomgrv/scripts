@@ -474,3 +474,33 @@ EOF
     [ ! -f "$WORK_DIR/configure-ran-sub.txt" ]
     [[ "$output" == *"Not in top level directory"* ]]
 }
+
+@test "feature-configure seeds without overwriting, and deploys only the chosen variant" {
+    mkdir -p src/stubs src/seeds src/seeds-a/d src/seeds-b src/stubs-a src/stubs-b
+    echo s >src/seeds/s.md
+    echo a >src/seeds-a/d/a.md
+    echo b >src/seeds-b/b.md
+    echo xa >src/stubs-a/x.txt
+    echo xb >src/stubs-b/y.txt
+    echo mine >s.md
+    run feature-configure -s "$WORK_DIR/src" -v a myfeature
+    [ "$status" -eq 0 ]
+    [ "$(cat s.md)" = mine ]
+    [ -f d/a.md ] && [ -f x.txt ]
+    [ ! -e b.md ] && [ ! -e y.txt ]
+}
+
+@test "feature-configure reads the variant feature-install saved" {
+    mkdir -p src/stubs-a
+    echo xa >src/stubs-a/x.txt
+    echo a >src/variant
+    run feature-configure -s "$WORK_DIR/src" myfeature
+    [ "$status" -eq 0 ]
+    [ -f x.txt ]
+}
+
+@test "feature-configure fails on an unknown variant" {
+    mkdir -p src/stubs
+    run feature-configure -s "$WORK_DIR/src" -v nope myfeature
+    [ "$status" -ne 0 ]
+}
