@@ -10,8 +10,22 @@ and linked onto `PATH` as `feature-configure`.
 ## Usage
 
 ```sh
-feature-configure [-s source] <feature>
+feature-configure [-s source] [-v variants] <feature>
 ```
+
+## Seeds and variants
+
+Feature-root convention: `stubs/` and `seeds/` are the defaults,
+`stubs-<variant>/` and `seeds-<variant>/` belong to one variant (for example
+the value of a feature option). `-v a,b`, else the choice `feature-install`
+saved, picks the variants:
+
+- `seeds/` and each `seeds-<variant>/` are copied **only where the file does
+  not exist**: a seed is a starting point the repo owns afterwards, never
+  merged or overwritten.
+- each `stubs-<variant>/` is deployed like `stubs/` (same merge and `.clean`
+  rules).
+- an unknown variant fails the run.
 
 ## `.clean` files
 
