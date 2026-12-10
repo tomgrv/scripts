@@ -101,3 +101,18 @@ teardown() {
     # indent of 2 spaces before a key
     grep -qE '^  "' target.json
 }
+
+@test "json-merge leaves the target untouched and fails when the source is not valid JSON" {
+    echo '{"k":1}' >target.json
+    echo '{ not json' >source.json
+    run json-merge target.json source.json
+    [ "$status" -ne 0 ]
+    [ "$(cat target.json)" = '{"k":1}' ]
+}
+
+@test "json-merge leaves the target untouched and fails when stdin is not valid JSON" {
+    echo '{"k":1}' >target.json
+    run sh -c 'echo "{ not json" | json-merge target.json -'
+    [ "$status" -ne 0 ]
+    [ "$(cat target.json)" = '{"k":1}' ]
+}

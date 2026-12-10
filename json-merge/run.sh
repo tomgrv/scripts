@@ -24,8 +24,18 @@ elif ! jq empty "$target" >/dev/null 2>&1; then
     exit 1
 fi
 
-if [ $source = "-" ]; then
-    source=/dev/stdin
+# stdin is read once, so keep it in a file: it is validated below and merged after
+if [ "$source" = "-" ]; then
+    source=/tmp/$$.source
+    cat >"$source"
+fi
+
+# Never touch the target for a source that is not valid JSON (the merge below would
+# produce nothing, and an empty result must not replace the target)
+if ! jq empty "$source" >/dev/null 2>&1; then
+    zz-log e "Source file {U $source} is not a valid JSON"
+    rm -f "/tmp/$$.source"
+    exit 1
 fi
 
 zz-log i "Merging JSON from {U $source} into {U $target}..."
@@ -52,4 +62,10 @@ def merge($a; $b):
     $a
   end;
 
-merge(.; input)' $target $source | json-normalize -c -a -i -t ${tabSize:-4} -f local -l true 2>/dev/null >/tmp/$$.merge && mv /tmp/$$.merge $target && zz-log s "JSON merged successfully"
+merge(.; input)' $target $source >/tmp/$$.raw && json-normalize -c -a -i -t ${tabSize:-4} -f local -l true </tmp/$$.raw 2>/dev/null >/tmp/$$.merge && [ -s /tmp/$$.merge ] && mv /tmp/$$.merge $target && zz-log s "JSON merged successfully"
+status=$?
+rm -f /tmp/$$.raw /tmp/$$.merge /tmp/$$.source
+if [ $status -ne 0 ]; then
+    zz-log e "Could not merge {U $source} into {U $target}, target left unchanged"
+    exit 1
+fi
