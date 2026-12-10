@@ -116,3 +116,13 @@ teardown() {
     [ "$status" -ne 0 ]
     [ "$(cat target.json)" = '{"k":1}' ]
 }
+
+@test "json-merge keeps the caller's source file and leaves no temp files behind" {
+    echo '{"k":1}' >target.json
+    echo '{"a":2}' >source.json
+    before=$(ls /tmp | wc -l)
+    run json-merge target.json source.json
+    [ "$status" -eq 0 ]
+    [ -f source.json ]
+    [ "$(ls /tmp | wc -l)" -le "$before" ]
+}
