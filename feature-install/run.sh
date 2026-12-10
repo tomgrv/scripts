@@ -56,15 +56,16 @@ for dir in "$source"/seeds "$source"/seeds-* "$source"/stubs-*; do
 done
 
 # The chosen variants are persisted for feature-configure, which runs later (e.g. at postCreate,
-# when the install-time option is gone). A reinstall without one clears a stale choice.
+# when the install-time option is gone). Validate first: a rejected choice keeps the saved one.
+# A reinstall without a variant clears a stale choice.
+for name in $(echo "$variant" | tr ',' ' '); do
+    if [ ! -d "$source/stubs-$name" ] && [ ! -d "$source/seeds-$name" ]; then
+        zz-log e "Unknown variant {B $name} for {Purple $feature}: no stubs-$name/ or seeds-$name/"
+        exit 1
+    fi
+done
 rm -f "$target/variant"
 if [ -n "$variant" ]; then
-    for name in $(echo "$variant" | tr ',' ' '); do
-        if [ ! -d "$source/stubs-$name" ] && [ ! -d "$source/seeds-$name" ]; then
-            zz-log e "Unknown variant {B $name} for {Purple $feature}: no stubs-$name/ or seeds-$name/"
-            exit 1
-        fi
-    done
     echo "$variant" >"$target/variant"
     zz-log - "Variant is {Purple $variant}"
 fi

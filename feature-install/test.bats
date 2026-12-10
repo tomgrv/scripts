@@ -117,3 +117,11 @@ EOF
     feature-install -s "$WORK_DIR/src" -t "$WORK_DIR/target" caller
     [ ! -e "$WORK_DIR/target/variant" ]
 }
+
+@test "feature-install keeps the saved variant when a reinstall asks for an unknown one" {
+    mkdir -p src/stubs src/stubs-a
+    feature-install -s "$WORK_DIR/src" -t "$WORK_DIR/target" -v a caller
+    run feature-install -s "$WORK_DIR/src" -t "$WORK_DIR/target" -v nope caller
+    [ "$status" -ne 0 ]
+    [ "$(cat "$WORK_DIR/target/variant")" = a ]
+}

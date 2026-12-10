@@ -504,3 +504,12 @@ EOF
     run feature-configure -s "$WORK_DIR/src" -v nope myfeature
     [ "$status" -ne 0 ]
 }
+
+@test "feature-configure fails when a variant's stub cannot be deployed" {
+    mkdir -p src/stubs src/stubs-a
+    mkdir -p src/stubs-a/sub
+    echo x >src/stubs-a/sub/file.txt
+    echo blocker >sub
+    run feature-configure -s "$WORK_DIR/src" -v a myfeature
+    [ "$status" -ne 0 ]
+}
