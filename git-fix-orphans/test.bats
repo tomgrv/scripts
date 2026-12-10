@@ -97,19 +97,20 @@ remote_branches() { git -C "$ORIGIN" for-each-ref --format='%(refname:short)' re
 }
 
 # GitLab: merge requests come from the REST API (curl), gh is not used.
-# curl stub: page 1 lists the source branches in $MR_BRANCHES, later pages are empty.
+# curl stub: logs every call; page 1 lists $MR_JSON, page 2 lists $MR_JSON2, later pages are empty.
 gitlab_env() {
     stub_script curl <<'STUB'
 #!/bin/sh
+echo "$*" >>"$CURL_LOG"
 [ -n "$CURL_FAIL" ] && exit 1
 case "$*" in
 *"page=1") printf '[%s]' "$MR_JSON" ;;
+*"page=2") printf '[%s]' "$MR_JSON2" ;;
 *) printf '[]' ;;
 esac
 STUB
-    export GITLAB_CI=true CI_API_V4_URL=https://gitlab.test/api/v4 CI_PROJECT_ID=7 CI_PROJECT_PATH=g/p CI_SERVER_HOST=gitlab.test GITLAB_TOKEN=tok
-    # the push goes to the tokenized project URL: point it back at the local bare repo
-    git config url."$ORIGIN".insteadOf "https://oauth2:tok@gitlab.test/g/p.git"
+    export CURL_LOG="$REPO/curl.log"
+    export GITLAB_CI=true CI_API_V4_URL=https://gitlab.test/api/v4 CI_PROJECT_ID=7 GITLAB_TOKEN=tok
 }
 
 @test "git-fix-orphans on GitLab keeps branches with a merge request" {
@@ -119,6 +120,29 @@ STUB
     [[ "$(remote_branches)" == *"orphan/wip-nopr"* ]]
     [[ "$(remote_branches)" == *"has-pr"* ]]
     [[ "$(remote_branches)" != *"orphan/has-pr"* ]]
+}
+
+@test "git-fix-orphans on GitLab lists the merge requests of every author" {
+    gitlab_env
+    MR_JSON='{"source_branch":"has-pr"}' run git-fix-orphans
+    [ "$status" -eq 0 ]
+    grep -q 'scope=all' "$CURL_LOG"
+}
+
+@test "git-fix-orphans on GitLab keeps a branch whose merge request is on a later page" {
+    gitlab_env
+    MR_JSON='{"source_branch":"has-pr"}' MR_JSON2='{"source_branch":"wip-nopr"}' run git-fix-orphans -p
+    [ "$status" -eq 0 ]
+    [[ "$(remote_branches)" == *"wip-nopr"* ]]
+    [[ "$(remote_branches)" != *"orphan/wip-nopr"* ]]
+}
+
+@test "git-fix-orphans on GitLab leaves the remote and .git/config free of the token" {
+    gitlab_env
+    MR_JSON='{"source_branch":"has-pr"}' run git-fix-orphans -p
+    [ "$status" -eq 0 ]
+    [ "$(git remote get-url origin)" = "$ORIGIN" ]
+    ! grep -q tok .git/config
 }
 
 @test "git-fix-orphans on GitLab renames nothing when the API fails" {

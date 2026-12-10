@@ -41,11 +41,14 @@ allowed_names="$allowed_names $default"
 # Inside GitLab CI the merge requests are listed through the REST API instead
 # (GITLAB_TOKEN: a project access token with the api and write_repository scopes).
 if [ "${GITLAB_CI:-}" = "true" ]; then
+    command -v curl >/dev/null 2>&1 || zz-install curl || exit 1
+    command -v jq >/dev/null 2>&1 || zz-install jq || exit 1
     with_pr=$(
         page=1
         while [ "$page" -le 10 ]; do
+            # scope=all: the default (created_by_me) would hide other people's merge requests
             json=$(curl -fsS --header "PRIVATE-TOKEN: ${GITLAB_TOKEN:-}" \
-                "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/merge_requests?state=all&per_page=100&page=$page") || exit 1
+                "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/merge_requests?scope=all&state=all&per_page=100&page=$page") || exit 1
             names=$(printf '%s' "$json" | jq -r '.[].source_branch') || exit 1
             [ -n "$names" ] || break
             printf '%s\n' "$names"
@@ -55,8 +58,9 @@ if [ "${GITLAB_CI:-}" = "true" ]; then
         zz-log e "Unable to list merge requests with the GitLab API, aborting"
         exit 1
     }
-    # The CI checkout token is read-only: rename with the access token.
-    [ -z "$push" ] || git remote set-url "$remote" "https://oauth2:${GITLAB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+    # The CI checkout token is read-only: push with the access token, for this
+    # command only (the remote and .git/config stay untouched).
+    gitlab_auth="Authorization: Basic $(printf 'oauth2:%s' "${GITLAB_TOKEN:-}" | base64 | tr -d '\n')"
 else
     with_pr=$(gh pr list --state all --limit 1000 --json headRefName --jq '.[].headRefName') || {
         zz-log e "Unable to list pull requests with gh, aborting"
@@ -91,7 +95,7 @@ for ref in $(git for-each-ref --format='%(refname:short)' "refs/remotes/$remote/
     fi
 
     if [ -n "$push" ]; then
-        git push --atomic "$remote" "refs/remotes/$remote/$branch:refs/heads/$target" ":refs/heads/$branch" \
+        git ${gitlab_auth:+-c "http.extraHeader=$gitlab_auth"} push --atomic "$remote" "refs/remotes/$remote/$branch:refs/heads/$target" ":refs/heads/$branch" \
             || {
                 zz-log w "Failed to rename $branch"
                 continue
