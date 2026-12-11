@@ -8,87 +8,68 @@ governance_source:
   status: missing
 chief_of_staff: 'agent role defined in prompts/chief-of-staff.md; instance and reporting channel not designated'
 documents:
-  - {
-      path: .governance/prompts/chief-of-staff.md,
-      status: unverified,
-      last_reviewed: null,
-      reviewed_by: null,
-    }
-  - {
-      path: .governance/prompts/functional-agent.md,
-      status: unverified,
-      last_reviewed: null,
-      reviewed_by: null,
-    }
-  - {
-      path: .governance/organisation.md,
-      status: unverified,
-      last_reviewed: null,
-      reviewed_by: null,
-    }
-  - {
-      path: .governance/strategy.md,
-      status: missing,
-      last_reviewed: null,
-      reviewed_by: null,
-    }
-  - {
-      path: .governance/engineering-standards.md,
-      status: unverified,
-      last_reviewed: null,
-      reviewed_by: null,
-    }
-  - {
-      path: .governance/security-policy.md,
-      status: missing,
-      last_reviewed: null,
-      reviewed_by: null,
-    }
-  - {
-      path: .governance/decision-policy.md,
-      status: unverified,
-      last_reviewed: null,
-      reviewed_by: null,
-    }
-  - {
-      path: .governance/context-policy.md,
-      status: unverified,
-      last_reviewed: null,
-      reviewed_by: null,
-    }
-  - {
-      path: agent/mandate.md,
-      status: unverified,
-      last_reviewed: null,
-      reviewed_by: null,
-    }
-  - {
-      path: agent/roadmap.md,
-      status: unverified,
-      last_reviewed: null,
-      reviewed_by: null,
-    }
-  - {
-      path: agent/architecture.md,
-      status: unverified,
-      last_reviewed: null,
-      reviewed_by: null,
-    }
-  - {
-      path: agent/dependencies.md,
-      status: unverified,
-      last_reviewed: null,
-      reviewed_by: null,
-    }
-  - {
-      path: agent/kpis.md,
-      status: missing,
-      last_reviewed: null,
-      reviewed_by: null,
-    }
-  - {
-      path: agent/operating-procedures.md,
-      status: unverified,
-      last_reviewed: null,
-      reviewed_by: null,
-    }
+  - path: .governance/prompts/chief-of-staff.md
+    status: unverified
+    last_reviewed: null
+    reviewed_by: null
+  - path: .governance/prompts/functional-agent.md
+    status: unverified
+    last_reviewed: null
+    reviewed_by: null
+  - path: .governance/organisation.md
+    status: unverified
+    last_reviewed: null
+    reviewed_by: null
+  - path: .governance/strategy.md
+    status: missing
+    last_reviewed: null
+    reviewed_by: null
+  - path: .governance/engineering-standards.md
+    status: unverified
+    last_reviewed: null
+    reviewed_by: null
+  - path: .governance/security-policy.md
+    status: missing
+    last_reviewed: null
+    reviewed_by: null
+  - path: .governance/decision-policy.md
+    status: unverified
+    last_reviewed: null
+    reviewed_by: null
+  - path: .governance/context-policy.md
+    status: unverified
+    last_reviewed: null
+    reviewed_by: null
+  - path: agent/mandate.md
+    status: unverified
+    last_reviewed: null
+    reviewed_by: null
+  - path: agent/roadmap.md
+    status: unverified
+    last_reviewed: null
+    reviewed_by: null
+  - path: agent/architecture.md
+    status: unverified
+    last_reviewed: null
+    reviewed_by: null
+  - path: agent/dependencies.md
+    status: unverified
+    last_reviewed: null
+    reviewed_by: null
+  - path: agent/kpis.md
+    status: missing
+    last_reviewed: null
+    reviewed_by: null
+  - path: agent/operating-procedures.md
+    status: unverified
+    last_reviewed: null
+    reviewed_by: null
+  - path: .governance/improvement-policy.md
+    status: unverified
+    last_reviewed: null
+    reviewed_by: null
+  - path: agent/learnings.md
+    status: unverified
+    last_reviewed: null
+    reviewed_by: null
+repo_type: functional

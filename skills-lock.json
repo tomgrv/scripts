@@ -85,7 +85,7 @@
       "sourceType": "github"
     },
     "harness": {
-      "commit": "5fa75c3bc03902dd5e159ca157ddb975971a6599",
+      "commit": "2e7def83d23447808395fd2755f4a0a26883a918",
       "computedHash": "bed1d0ee0a57ba96ea7653be26d5e373a8b079c71af545817d2c9d80ef8d600e",
       "skillPath": ".agents/skills/harness/SKILL.md",
       "source": "tomgrv/devcontainer-features",
