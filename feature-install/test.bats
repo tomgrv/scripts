@@ -94,3 +94,34 @@ EOF
     [ "$status" -eq 0 ]
     [[ "$output" == *"No stubs found"* ]]
 }
+
+@test "feature-install copies seeds, seeds-<v> and stubs-<v> and saves the variant" {
+    mkdir -p src/stubs src/seeds src/seeds-a src/stubs-a src/stubs-b
+    echo s >src/seeds/s.md
+    echo a >src/seeds-a/a.md
+    echo x >src/stubs-a/x.txt
+    run feature-install -s "$WORK_DIR/src" -t "$WORK_DIR/target" -v a caller
+    [ "$status" -eq 0 ]
+    [ -f "$WORK_DIR/target/seeds/s.md" ]
+    [ -f "$WORK_DIR/target/seeds-a/a.md" ]
+    [ -f "$WORK_DIR/target/stubs-a/x.txt" ]
+    [ "$(cat "$WORK_DIR/target/variant")" = a ]
+}
+
+@test "feature-install fails on an unknown variant and clears a stale one on reinstall" {
+    mkdir -p src/stubs src/stubs-a
+    run feature-install -s "$WORK_DIR/src" -t "$WORK_DIR/target" -v nope caller
+    [ "$status" -ne 0 ]
+    feature-install -s "$WORK_DIR/src" -t "$WORK_DIR/target" -v a caller
+    [ -f "$WORK_DIR/target/variant" ]
+    feature-install -s "$WORK_DIR/src" -t "$WORK_DIR/target" caller
+    [ ! -e "$WORK_DIR/target/variant" ]
+}
+
+@test "feature-install keeps the saved variant when a reinstall asks for an unknown one" {
+    mkdir -p src/stubs src/stubs-a
+    feature-install -s "$WORK_DIR/src" -t "$WORK_DIR/target" -v a caller
+    run feature-install -s "$WORK_DIR/src" -t "$WORK_DIR/target" -v nope caller
+    [ "$status" -ne 0 ]
+    [ "$(cat "$WORK_DIR/target/variant")" = a ]
+}
