@@ -1,5 +1,102 @@
 # Changelog
 
+## 6.5.0 (2026-12-13)
+
+*Commits from: v6.4.0..HEAD*
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v6.4.0' into develop
+- 🔧 🏷️ add the parked label and clarify priority labels (#118)
+### 📦 deps changes
+
+#### Other changes
+
+- bump bats-core/bats-action from 4.0.0 to 4.1.0 in the github-actions group (#108)
+
+## 6.4.0 (2026-12-11)
+
+*Commits from: v6.3.0..HEAD*
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v6.3.0' into develop
+- 🔧 update features (#102)
+### 📦 scripts-feature-install changes
+
+#### Bug Fixes
+
+- 🐛 Propagate variant deploy failures, keep saved variant (#115)
+
+#### Features
+
+- ✨ Add seeds and stubs-/seeds-<variant> deployment (#114)
+
+### 📦 scripts-json-merge changes
+
+#### Bug Fixes
+
+- 🐛 Never empty the target on invalid source JSON (#116)
+
+## 6.3.0 (2026-12-09)
+
+*Commits from: v6.2.0..HEAD*
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v6.2.0' into develop
+### 📦 scripts-yaml-merge changes
+
+#### Features
+
+- ✨ preserve target indentation
+
+### 📦 scripts-zz-key changes
+
+#### Features
+
+- ✨ add zz-key legacy-key helper and refresh floating major tags (#112)
+
+## 6.2.0 (2026-12-05)
+
+*Commits from: v6.1.0..HEAD*
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v6.1.0' into develop
+### 📦 scripts-tf changes
+
+#### Features
+
+- ✨ run terraform directly when there is no secrets.sops.env (#110)
+
+#### Other changes
+
+- ♻️ rename terraform path to root in package.json config (#111)
+
+## 6.1.0 (2026-12-05)
+
+*Commits from: v6.0.0..HEAD*
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v6.0.0' into develop
+### 📦 scripts-tf changes
+
+#### Features
+
+- ✨ import terraform tf and tf-tenant tools (#109)
+
 ## 6.0.0 (2026-10-28)
 
 *Commits from: v5.3.0..HEAD*
@@ -1061,5 +1158,10 @@ _Commits from: 1f8f641ab8346b0a06735380ec9553077d56304f..HEAD_
 
 
 
+
+
+
+
+
 ---
-*Generated on 2026-10-28 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*
+*Generated on 2026-12-13 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*

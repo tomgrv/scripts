@@ -1,0 +1,17 @@
+{
+  "name": "@tomgrv/scripts-zz-key",
+  "version": "6.3.0",
+  "description": "Read a JSON key, falling back to its legacy names with a deprecation warning",
+  "bin": {
+    "zz-key": "run.sh"
+  },
+  "scripts": {
+    "test": "bats test.bats"
+  },
+  "peerDependencies": {
+    "@tomgrv/scripts-zz-args": "*",
+    "@tomgrv/scripts-zz-colors": "*",
+    "@tomgrv/scripts-zz-log": "*"
+  },
+  "private": true
+}

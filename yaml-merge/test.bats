@@ -185,6 +185,34 @@ EOF2
     grep -qE '^    a: 1' target.yaml
 }
 
+@test "yaml-merge preserves the target indentation by default" {
+    printf 'nested:\n    a: 1\n' >target.yaml
+    printf 'nested:\n    b: 2\n' >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    grep -qE '^    a: 1' target.yaml
+    grep -qE '^    b: 2' target.yaml
+}
+
+@test "yaml-merge -i overrides the target indentation" {
+    printf 'nested:\n    a: 1\n' >target.yaml
+    printf 'nested:\n    b: 2\n' >source.yaml
+    run yaml-merge -i 2 target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    grep -qE '^  a: 1' target.yaml
+    grep -qE '^  b: 2' target.yaml
+}
+
+@test "yaml-merge keeps ambiguous source strings quoted" {
+    printf 'a: 1\n' >target.yaml
+    printf 'yes_value: \"yes\"\non_value: \"on\"\nno_value: \"no\"\n' >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    grep -q '^yes_value: "yes"$' target.yaml
+    grep -q '^on_value: "on"$' target.yaml
+    grep -q '^no_value: "no"$' target.yaml
+}
+
 @test "yaml-merge fills an empty target from the source" {
     : >target.yaml
     printf 'a: 1\n' >source.yaml

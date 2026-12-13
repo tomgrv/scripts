@@ -24,9 +24,13 @@ fi
 
     ### Bootstrap zz-use from tomgrv/scripts when missing (same bootstrap
     ### as the githooks feature's install.sh)
+    ### Pinned to the tomgrv/scripts major this release was built against, so a
+    ### later breaking rename on main cannot break installs of this release.
+    ### Exported so every zz-use below resolves from the same ref. Override with ZZ_ORIGIN_REF.
+    export ZZ_ORIGIN_REF="${ZZ_ORIGIN_REF:-v6}"
     if ! command -v zz-use >/dev/null 2>&1; then
         _zz_setup_tmp=$(mktemp) || exit 0
-        if curl -fsSL "${ZZ_SCRIPTS_SETUP_URL:-https://raw.githubusercontent.com/tomgrv/scripts/main/setup.sh}" -o "$_zz_setup_tmp" &&
+        if curl -fsSL "${ZZ_SCRIPTS_SETUP_URL:-https://raw.githubusercontent.com/tomgrv/scripts/$ZZ_ORIGIN_REF/setup.sh}" -o "$_zz_setup_tmp" &&
             sh "$_zz_setup_tmp" >&2; then
             :
         else
@@ -44,8 +48,18 @@ fi
     ### json-normalize, run by the lint-staged config on staged *.json
     ### (stubs/_lint-staged.package.json), comes from common-utils
     if ! command -v json-normalize >/dev/null 2>&1; then
-        npm install -g @tomgrv/devcontainer-features-common-utils >&2 ||
-            echo ".husky/install.sh: npm install -g common-utils failed" >&2
+        zz-use json "json-*" >&2 ||
+            echo ".husky/install.sh: zz-use json failed" >&2
+    fi
+
+    ### Fresh clones (cloud sessions) have no node_modules, so the prettier
+    ### plugins named in package.json cannot be resolved and lint-staged's
+    ### prettier task fails. git-hook-installplugins cannot fix it: it reads
+    ### `npm list` UNMET DEPENDENCY lines as "installed". Scripts stay off so
+    ### this cannot recurse into `prepare`.
+    if [ -f package.json ] && [ ! -d node_modules ]; then
+        npm install --ignore-scripts --no-save --no-audit --no-fund >&2 ||
+            echo ".husky/install.sh: npm install failed" >&2
     fi
 
     ### husky from node_modules/.bin in an npm script, npx otherwise

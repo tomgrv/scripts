@@ -103,6 +103,7 @@ own, or installed from npm: `npm install --save-dev ./json-validate`.
 | `zz-fetch [-r ref] -d <dir> <url>`                                                                                     | shallow clone or fast-forward a git repository into a directory                                                                                                                                |
 | `zz-require [-n name] <root \| os=<id>>...`                                                                            | check what a step needs from its host (root, OS id); exit 1 naming the first unmet requirement                                                                                                 |
 | `zz-vars [-S] [-n\|-a] [-m] [-e] -f <envfile> <name>=<dir>...`                                                         | show, ask and resolve the inputs workspaces declare (the menu marks saved values, shows where each comes from, deletes one); prints `export` lines                                             |
+| `zz-key <file> <key> [legacy-key...]`                                                                                  | first dotted JSON key found, warns when a legacy name answers                                                                                                                                  |
 | `zz-setup <org>/<repo>[@<ref>] [args...]`                                                                              | clone/update a GitHub repo, propose its runnable workspaces, offer their declared inputs, then run them (else its setup entrypoint)                                                            |
 | `zz-interactive`                                                                                                       | exit 0 when the caller may ask the user something (`ZZ_INTERACTIVE=0` turns it off)                                                                                                            |
 | `zz-progress [<message>]`                                                                                              | transient progress line on stderr (terminal only); no message clears it                                                                                                                        |
@@ -151,6 +152,9 @@ own, or installed from npm: `npm install --save-dev ./json-validate`.
 | `systemd-service`   | enable or disable systemd units and check they run                         |
 | `helm-repo`         | add and refresh Helm repositories, failing with a clear message            |
 | `helm-install`      | install or upgrade a Helm release with progress and diagnostics            |
+| `tf`                | run terraform under `sops exec-env` of `<dir>/secrets.sops.env`            |
+| `tf-tenant`         | dispatch to `tf-tenant-<subcommand>` (`init`, `plan`, `apply`, `output`, `set`) |
+| `tf-tenant-get`     | print the tenant to use: the argument, else the one stored by `set`        |
 | `feature`           | dispatch to `feature-<subcommand>` (`install`, `configure`, `context`)     |
 | `feature-context`   | resolve a feature's source/target dirs from the calling script             |
 | `edit-script`       | copy an installed script locally and open it for editing                   |

@@ -22,6 +22,9 @@ entry instead of duplicated. Elements with neither key are deduped by equality.
 yaml-merge [-i indent] <target> <source>
 ```
 
+By default, the target file's existing indentation is preserved. Use `-i`
+to override it explicitly.
+
 ## Dependencies
 
 Declared via `zz-use` at the top of `run.sh` and resolved on demand
@@ -48,5 +51,6 @@ bats test.bats
 - unions and dedupes array values, recursively merges nested objects
 - keeps the target's comments, key order and flow style
 - keeps target values on scalar and type conflicts
+- keeps ambiguous source strings quoted
 - fills an empty target from the source
-- writes 2-space indents by default, honours `-i` otherwise
+- preserves the target's indentation by default, honours `-i` otherwise

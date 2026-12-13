@@ -9,6 +9,7 @@ eval $(
     zz-args "Install a feature" $0 "$@" <<help
     s source    source      Force source directory
     t target    target      Force target directory
+    v variant   variant     Comma-separated variants to configure (stubs-<variant>/, seeds-<variant>/)
     - arg       arg         Caller script path
 help
 )
@@ -46,6 +47,27 @@ fi
 
 if [ -d $source/bin ]; then
     cp -a $source/bin $target && zz-log - "Copied bin scripts to {U $target}" || install_failed=1
+fi
+
+# seeds/ (default) plus the stubs-<variant>/ and seeds-<variant>/ folders of each variant
+for dir in "$source"/seeds "$source"/seeds-* "$source"/stubs-*; do
+    [ -d "$dir" ] || continue
+    cp -a "$dir" "$target/" && zz-log - "Copied {U $(basename "$dir")} to {U $target}" || install_failed=1
+done
+
+# The chosen variants are persisted for feature-configure, which runs later (e.g. at postCreate,
+# when the install-time option is gone). Validate first: a rejected choice keeps the saved one.
+# A reinstall without a variant clears a stale choice.
+for name in $(echo "$variant" | tr ',' ' '); do
+    if [ ! -d "$source/stubs-$name" ] && [ ! -d "$source/seeds-$name" ]; then
+        zz-log e "Unknown variant {B $name} for {Purple $feature}: no stubs-$name/ or seeds-$name/"
+        exit 1
+    fi
+done
+rm -f "$target/variant"
+if [ -n "$variant" ]; then
+    echo "$variant" >"$target/variant"
+    zz-log - "Variant is {Purple $variant}"
 fi
 
 find $source -maxdepth 1 -name "configure-*.sh" -type f -exec cp {} $target \;

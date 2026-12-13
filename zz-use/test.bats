@@ -556,7 +556,7 @@ _stale_repo() {
     rm -rf "$src" "$bindir"
 }
 
-@test "zz-use never refreshes an installed script when the default ref is a tag" {
+@test "zz-use never refreshes an installed script when the default ref is an exact version tag" {
     src=$(mktemp -d)
     tarball="$src/repo.tar.gz"
     bindir=$(mktemp -d)
@@ -564,10 +564,44 @@ _stale_repo() {
     mkdir -p "$src/repo-v1/some-tool"
     printf '#!/bin/sh\necho v1\n' >"$src/repo-v1/some-tool/run.sh"
     tar -C "$src" -czf "$tarball" repo-v1
-    env_run() { env ZZ_ORIGIN=someorg/repo ZZ_ORIGIN_REF=v1 ZZ_USE_REPO_URL="file://$tarball" ZZ_CACHE_DIR="$(mktemp -d)" INSTALL_BIN_DIR="$bindir" PATH="$bindir:$TEST_BIN:/usr/bin:/bin" "$@" "$zz_use_bin" some-tool; }
+    env_run() { env ZZ_ORIGIN=someorg/repo ZZ_ORIGIN_REF=v1.0.0 ZZ_USE_REPO_URL="file://$tarball" ZZ_CACHE_DIR="$(mktemp -d)" INSTALL_BIN_DIR="$bindir" PATH="$bindir:$TEST_BIN:/usr/bin:/bin" "$@" "$zz_use_bin" some-tool; }
     run env_run
     touch -d '2 days ago' "$bindir/.zz_use/some-tool"
     run env_run ZZ_DEBUG=1
     [[ "$output" == *"already available"* ]]
+    rm -rf "$src" "$bindir"
+}
+
+@test "zz-use refreshes an installed script when the default ref is a floating major tag" {
+    src=$(mktemp -d)
+    tarball="$src/repo.tar.gz"
+    bindir=$(mktemp -d)
+    zz_use_bin=$(_isolated_zz_use "$bindir")
+    use() { env "$@" ZZ_ORIGIN=someorg/repo ZZ_ORIGIN_REF=v1 ZZ_USE_REPO_URL="file://$tarball" ZZ_CACHE_DIR="$(mktemp -d)" INSTALL_BIN_DIR="$bindir" PATH="$bindir:$TEST_BIN:/usr/bin:/bin" "$zz_use_bin" some-tool; }
+    _stale_repo v1
+    run use A=1
+    _stale_repo v2
+    touch -d '2 days ago' "$bindir/.zz_use/some-tool"
+    run use A=1
+    [ "$status" -eq 0 ]
+    [ "$("$bindir/some-tool")" = v2 ]
+    rm -rf "$src" "$bindir"
+}
+
+@test "zz-use refreshes a floating-tag pinned call once its stamp expires" {
+    src=$(mktemp -d)
+    tarball="$src/repo.tar.gz"
+    bindir=$(mktemp -d)
+    zz_use_bin=$(_isolated_zz_use "$bindir")
+    use() { env "$@" ZZ_ORIGIN=someorg/repo ZZ_USE_REPO_URL="file://$tarball" ZZ_CACHE_DIR="$(mktemp -d)" INSTALL_BIN_DIR="$bindir" PATH="$bindir:$TEST_BIN:/usr/bin:/bin" "$zz_use_bin" some-tool@v1; }
+    _stale_repo v1
+    run use A=1
+    _stale_repo v2
+    run use ZZ_DEBUG=1
+    [[ "$output" == *"already installed"* ]]
+    touch -d '2 days ago' "$bindir/.zz_use/some-tool"
+    run use A=1
+    [ "$status" -eq 0 ]
+    [ "$("$bindir/some-tool")" = v2 ]
     rm -rf "$src" "$bindir"
 }

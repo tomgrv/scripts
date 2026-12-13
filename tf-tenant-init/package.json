@@ -1,0 +1,16 @@
+{
+  "name": "@tomgrv/scripts-tf-tenant-init",
+  "version": "6.1.0",
+  "description": "terraform init for one tenant",
+  "bin": {
+    "tf-tenant-init": "run.sh"
+  },
+  "scripts": {
+    "test": "bats test.bats"
+  },
+  "peerDependencies": {
+    "@tomgrv/scripts-tf": "*",
+    "@tomgrv/scripts-tf-tenant-get": "*"
+  },
+  "private": true
+}

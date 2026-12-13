@@ -1,17 +1,17 @@
 [
     {
         "color": "b60205",
-        "description": "Must be fixed before release",
+        "description": "Must do: continuity or strategic objective, fix before release",
         "name": "10 must"
     },
     {
         "color": "fbca04",
-        "description": "Important but not critical to fix before release",
+        "description": "Should do: high value, important but not critical before release",
         "name": "20 should"
     },
     {
         "color": "0e8a16",
-        "description": "Should be fixed before release if possible",
+        "description": "Could do: optional, fix before release if possible",
         "name": "30 could"
     },
     {
@@ -21,11 +21,13 @@
     },
     {
         "color": "ffffff",
-        "name": "90 wontdo"
+        "name": "90 wontdo",
+        "description": "Won't do now: consciously deferred"
     },
     {
         "color": "cfd3d7",
-        "name": "80 duplicate"
+        "name": "80 duplicate",
+        "description": "Already tracked elsewhere"
     },
     {
         "color": "c5def5",
@@ -43,18 +45,8 @@
         "name": "leftover"
     },
     {
-        "color": "c2e0c6",
-        "description": "Tasks that need to be tested",
-        "name": "31 to test"
-    },
-    {
-        "color": "bfdadc",
-        "description": "Tasks that need to be released",
-        "name": "35 to release"
-    },
-    {
-        "color": "fef2c0",
-        "description": "Tasks that are in progress",
-        "name": "21 wip"
+        "color": "bfd4f2",
+        "description": "Parked by the owner: agents skip it until the label is removed",
+        "name": "70 parked"
     }
 ]
