@@ -10,6 +10,7 @@
   },
   "peerDependencies": {
     "@tomgrv/scripts-zz-args": "*",
+    "@tomgrv/scripts-zz-install": "*",
     "@tomgrv/scripts-zz-log": "*"
   },
   "private": true
