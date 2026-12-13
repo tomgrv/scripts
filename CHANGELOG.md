@@ -1,5 +1,21 @@
 # Changelog
 
+## 6.5.0 (2026-12-13)
+
+*Commits from: v6.4.0..HEAD*
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v6.4.0' into develop
+- 🔧 🏷️ add the parked label and clarify priority labels (#118)
+### 📦 deps changes
+
+#### Other changes
+
+- bump bats-core/bats-action from 4.0.0 to 4.1.0 in the github-actions group (#108)
+
 ## 6.4.0 (2026-12-11)
 
 *Commits from: v6.3.0..HEAD*
@@ -1146,5 +1162,6 @@ _Commits from: 1f8f641ab8346b0a06735380ec9553077d56304f..HEAD_
 
 
 
+
 ---
-*Generated on 2026-12-11 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*
+*Generated on 2026-12-13 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*
