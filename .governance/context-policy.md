@@ -2,7 +2,7 @@
 
 # Context policy
 
-How an agent decides whether the documented context can be relied on. Source: [functional agent prompt](./prompts/functional-agent.md) (section 3).
+How an agent decides whether the documented context can be relied on. Source: [engineer prompt](./prompts/engineer.md) (section 3).
 
 ## Freshness
 
