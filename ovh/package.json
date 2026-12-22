@@ -1,6 +1,6 @@
 {
   "name": "@tomgrv/scripts-ovh",
-  "version": "6.6.0",
+  "version": "6.8.0",
   "description": "Signed OVH API call: curl and authentication for the ovh-* scripts",
   "bin": {
     "ovh": "run.sh"
