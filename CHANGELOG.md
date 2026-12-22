@@ -1,5 +1,20 @@
 # Changelog
 
+## 6.7.0 (2026-12-22)
+
+*Commits from: v6.6.0..HEAD*
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v6.6.0' into develop
+### 📦 scripts-json-validate changes
+
+#### Bug Fixes
+
+- 🐛 stop echo from mangling backslashes in schema (#122)
+
 ## 6.6.0 (2026-12-22)
 
 *Commits from: v6.5.0..HEAD*
@@ -1139,6 +1154,7 @@ _Commits from: 1f8f641ab8346b0a06735380ec9553077d56304f..HEAD_
 #### Other changes
 
 - install a script's config/ dir alongside it in the bin dir
+
 
 
 

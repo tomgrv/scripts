@@ -1,7 +1,7 @@
 {
   "name": "@tomgrv/scripts",
   "description": "Reusable POSIX shell scripts shared across tomgrv devcontainer-features and vps",
-  "version": "6.6.0",
+  "version": "6.7.0",
   "config": {
     "commitizen": {
       "path": "@commitlint/cz-commitlint"
