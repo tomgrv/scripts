@@ -448,13 +448,13 @@ fi
 
 if [ -n "$allow" ]; then
     zz-log w "Additional properties allowed at root level"
-    schema=$(echo "$schema" | jq '. + {"additionalProperties": true}' -)
+    schema=$(printf '%s\n' "$schema" | jq '. + {"additionalProperties": true}' -)
 fi
 
 hash=$(
     (
         jq 'paths | map(tostring) | join(".")' $json
-        echo "$schema" | jq 'paths | map(tostring) | join(".")'
+        printf '%s\n' "$schema" | jq 'paths | map(tostring) | join(".")'
     ) | sort -u | md5sum | awk '{print $1}'
 )
 map=~/.cache/$hash.schema.map
