@@ -1,0 +1,19 @@
+{
+  "name": "@tomgrv/scripts-ovh-email-mxplan-account",
+  "version": "6.6.0",
+  "description": "Make sure an MX Plan mailbox exists",
+  "bin": {
+    "ovh-email-mxplan-account": "run.sh"
+  },
+  "scripts": {
+    "test": "bats test.bats"
+  },
+  "peerDependencies": {
+    "@tomgrv/scripts-zz-args": "*",
+    "@tomgrv/scripts-zz-colors": "*",
+    "@tomgrv/scripts-zz-log": "*",
+    "@tomgrv/scripts-ovh-email-mxplan-call": "*",
+    "@tomgrv/scripts-ovh-email-mxplan-service": "*"
+  },
+  "private": true
+}

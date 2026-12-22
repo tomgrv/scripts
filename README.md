@@ -155,6 +155,10 @@ own, or installed from npm: `npm install --save-dev ./json-validate`.
 | `tf`                | run terraform under `sops exec-env` of `<dir>/secrets.sops.env`            |
 | `tf-tenant`         | dispatch to `tf-tenant-<subcommand>` (`init`, `plan`, `apply`, `output`, `set`) |
 | `tf-tenant-get`     | print the tenant to use: the argument, else the one stored by `set`        |
+| `ovh-email-mxplan`  | dispatch to `ovh-email-mxplan-<subcommand>` (`call`, `service`, `account`) |
+| `ovh-email-mxplan-call` | signed OVH API call; credentials from `OVH_*`, kept off the command line |
+| `ovh-email-mxplan-service` | print the MX Plan service holding a domain                         |
+| `ovh-email-mxplan-account` | make sure an MX Plan mailbox exists (configures a free account)   |
 | `feature`           | dispatch to `feature-<subcommand>` (`install`, `configure`, `context`)     |
 | `feature-context`   | resolve a feature's source/target dirs from the calling script             |
 | `edit-script`       | copy an installed script locally and open it for editing                   |
