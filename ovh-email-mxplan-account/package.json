@@ -1,6 +1,6 @@
 {
   "name": "@tomgrv/scripts-ovh-email-mxplan-account",
-  "version": "6.6.0",
+  "version": "6.8.0",
   "description": "Make sure an MX Plan mailbox exists",
   "bin": {
     "ovh-email-mxplan-account": "run.sh"

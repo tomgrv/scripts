@@ -1,6 +1,6 @@
 {
   "name": "@tomgrv/scripts-ovh-email-mxplan-service",
-  "version": "6.6.0",
+  "version": "6.8.0",
   "description": "Print the MX Plan service of a domain",
   "bin": {
     "ovh-email-mxplan-service": "run.sh"

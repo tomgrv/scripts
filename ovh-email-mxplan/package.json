@@ -1,6 +1,6 @@
 {
   "name": "@tomgrv/scripts-ovh-email-mxplan",
-  "version": "6.6.0",
+  "version": "6.8.0",
   "description": "Dispatch to ovh-email-mxplan-<subcommand> utilities",
   "bin": {
     "ovh-email-mxplan": "run.sh"
