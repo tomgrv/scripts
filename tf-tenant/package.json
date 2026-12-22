@@ -1,6 +1,6 @@
 {
   "name": "@tomgrv/scripts-tf-tenant",
-  "version": "6.1.0",
+  "version": "6.6.0",
   "description": "Dispatch to tf-tenant-<subcommand> utilities",
   "bin": {
     "tf-tenant": "run.sh"
@@ -9,7 +9,12 @@
     "test": "bats test.bats"
   },
   "peerDependencies": {
-    "@tomgrv/scripts-zz-dispatch": "*"
+    "@tomgrv/scripts-zz-dispatch": "*",
+    "@tomgrv/scripts-tf-tenant-apply": "*",
+    "@tomgrv/scripts-tf-tenant-init": "*",
+    "@tomgrv/scripts-tf-tenant-output": "*",
+    "@tomgrv/scripts-tf-tenant-plan": "*",
+    "@tomgrv/scripts-tf-tenant-set": "*"
   },
   "private": true
 }
