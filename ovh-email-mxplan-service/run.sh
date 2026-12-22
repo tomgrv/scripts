@@ -18,8 +18,8 @@ if [ -z "$domain" ]; then
 fi
 
 # --- the first service whose domain list holds the domain wins
-for service in $(ovh-email-mxplan-call GET /email/mxplan | jq -r '.[]'); do
-    if ovh-email-mxplan-call GET "/email/mxplan/$service/domain" | jq -e --arg d "$domain" 'index($d) != null' >/dev/null; then
+for service in $(ovh GET /email/mxplan | jq -r '.[]'); do
+    if ovh GET "/email/mxplan/$service/domain" | jq -e --arg d "$domain" 'index($d) != null' >/dev/null; then
         echo "$service"
         exit 0
     fi

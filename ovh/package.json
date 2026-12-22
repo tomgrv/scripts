@@ -1,9 +1,9 @@
 {
-  "name": "@tomgrv/scripts-ovh-email-mxplan-call",
+  "name": "@tomgrv/scripts-ovh",
   "version": "6.6.0",
-  "description": "Signed OVH API call",
+  "description": "Signed OVH API call: curl and authentication for the ovh-* scripts",
   "bin": {
-    "ovh-email-mxplan-call": "run.sh"
+    "ovh": "run.sh"
   },
   "scripts": {
     "test": "bats test.bats"

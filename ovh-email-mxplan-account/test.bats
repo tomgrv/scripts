@@ -7,7 +7,7 @@ setup() {
     WORK=$(mktemp -d)
     export CALLS="$WORK/calls"
     # One configured mailbox and one free slot; once configured, jane@example.com is ready.
-    cat <<'STUB' | stub_script ovh-email-mxplan-call
+    cat <<'STUB' | stub_script ovh
 #!/bin/sh
 echo "$1 $2 $3" >>"$CALLS"
 case "$1 $2" in

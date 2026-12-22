@@ -31,8 +31,8 @@ api="/email/mxplan/$service/account"
 get_free_account() {
     local account
 
-    for account in $(ovh-email-mxplan-call GET "$api" | jq -r '.[]'); do
-        ovh-email-mxplan-call GET "$api/$account" | jq -e '.configured == false' >/dev/null && echo "$account" && return 0
+    for account in $(ovh GET "$api" | jq -r '.[]'); do
+        ovh GET "$api/$account" | jq -e '.configured == false' >/dev/null && echo "$account" && return 0
     done
     return 1
 }
@@ -42,7 +42,7 @@ wait_ready() {
     local i=0
 
     while [ $i -lt 30 ]; do
-        ovh-email-mxplan-call GET "$api/$email" 2>/dev/null | jq -e '.taskPendingId == 0 and .state == "ok"' >/dev/null && return 0
+        ovh GET "$api/$email" 2>/dev/null | jq -e '.taskPendingId == 0 and .state == "ok"' >/dev/null && return 0
         i=$((i + 1))
         sleep 10
     done
@@ -51,7 +51,7 @@ wait_ready() {
 }
 
 # --- an existing mailbox is left alone
-if ovh-email-mxplan-call GET "$api" | jq -e --arg e "$email" 'index($e) != null' >/dev/null; then
+if ovh GET "$api" | jq -e --arg e "$email" 'index($e) != null' >/dev/null; then
     zz-log i "$email already exists in $service"
     exit 0
 fi
@@ -61,7 +61,7 @@ free=$(get_free_account) || { zz-log e "No free account left in $service for $em
 
 # --- give the free account its address, then its password
 zz-log i "Configuring $free as $email"
-ovh-email-mxplan-call PUT "$api/$free" "$(jq -cn --arg l "$login" --arg d "$domain" '{login: $l, domain: $d, displayName: $l}')" >/dev/null
+ovh PUT "$api/$free" "$(jq -cn --arg l "$login" --arg d "$domain" '{login: $l, domain: $d, displayName: $l}')" >/dev/null
 wait_ready
-ovh-email-mxplan-call POST "$api/$email/changePassword" "$(jq -cn --arg p "$OVH_MXPLAN_PASSWORD" '{password: $p}')" >/dev/null
+ovh POST "$api/$email/changePassword" "$(jq -cn --arg p "$OVH_MXPLAN_PASSWORD" '{password: $p}')" >/dev/null
 zz-log s "$email is ready in $service"

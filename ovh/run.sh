@@ -1,5 +1,5 @@
 #!/bin/sh
-# ovh-email-mxplan-call <method> <path> [body]: signed OVH API call, JSON response on stdout.
+# ovh <method> <path> [body]: signed OVH API call (curl + auth), JSON response on stdout.
 # Credentials come from OVH_APPLICATION_KEY, OVH_APPLICATION_SECRET, OVH_CONSUMER_KEY and
 # OVH_ENDPOINT (ovh-eu, ovh-ca, ovh-us or a base URL; default ovh-eu). They and the body reach
 # curl through its config on stdin, never the command line.
@@ -18,7 +18,7 @@ help
 
 # --- parameters: method and path are mandatory, credentials come from the environment
 if [ -z "$method" ] || [ -z "$path" ]; then
-    zz-log e "Usage: ovh-email-mxplan-call <method> <path> [body]"
+    zz-log e "Usage: ovh <method> <path> [body]"
     exit 1
 fi
 

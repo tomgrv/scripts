@@ -10,7 +10,7 @@
   },
   "peerDependencies": {
     "@tomgrv/scripts-zz-dispatch": "*",
-    "@tomgrv/scripts-ovh-email-mxplan-call": "*",
+    "@tomgrv/scripts-ovh": "*",
     "@tomgrv/scripts-ovh-email-mxplan-service": "*",
     "@tomgrv/scripts-ovh-email-mxplan-account": "*"
   },

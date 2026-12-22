@@ -12,7 +12,7 @@
     "@tomgrv/scripts-zz-args": "*",
     "@tomgrv/scripts-zz-colors": "*",
     "@tomgrv/scripts-zz-log": "*",
-    "@tomgrv/scripts-ovh-email-mxplan-call": "*",
+    "@tomgrv/scripts-ovh": "*",
     "@tomgrv/scripts-ovh-email-mxplan-service": "*"
   },
   "private": true

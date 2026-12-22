@@ -10,7 +10,7 @@ and linked onto `PATH` as `ovh-email-mxplan`.
 ## Usage
 
 ```sh
-ovh-email-mxplan <call|service|account> [args]
+ovh-email-mxplan <service|account> [args]
 ```
 
 `ovh-email-mxplan ...` runs the matching `ovh-email-mxplan-*` tool.

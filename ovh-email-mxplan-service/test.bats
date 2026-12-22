@@ -6,7 +6,7 @@ setup() {
     setup_scripts_path
     # Two services; the second one holds example.com.
     printf '#!/bin/sh\ncase "$2" in /email/mxplan) echo "[\\"mx-a\\",\\"mx-b\\"]" ;; */mx-a/domain) echo "[\\"other.org\\"]" ;; */mx-b/domain) echo "[\\"example.com\\"]" ;; esac\n' |
-        stub_script ovh-email-mxplan-call
+        stub_script ovh
 }
 
 teardown() {
