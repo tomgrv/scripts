@@ -73,7 +73,7 @@ for file in $files; do
                         )
                 );'
 
-    echo "$list" | sed 's/^\(.*\)$/path(\1)/' | paste -sd, - | jq "$script traverse([$(cat)])" $file >/tmp/$$.norm
+    printf '%s\n' "$list" | sed 's/^\(.*\)$/path(\1)/' | paste -sd, - | jq "$script traverse([$(cat)])" $file >/tmp/$$.norm
 
     if [ -s /tmp/$$.norm ]; then
         if [ -z "$write" ]; then

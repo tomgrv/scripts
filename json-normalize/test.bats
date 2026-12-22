@@ -81,3 +81,14 @@ EOF
     [[ "$output" == *'"a"'* ]]
     [[ "$output" == *'"c"'* ]]
 }
+
+@test "json-normalize -a normalizes against a schema with backslash regex patterns" {
+    cat >schema.json <<'EOF2'
+{"type":"object","properties":{"name":{"type":"string","pattern":"^[a-z]\\.[a-z]+$"},"b":{"type":"string"}}}
+EOF2
+    echo '{"name":"a.b","z":1,"b":"x"}' >package.json
+    run json-normalize -a -s schema.json package.json
+    [ "$status" -eq 0 ]
+    [[ "$output" != *"parse error"* ]]
+    [[ "$output" == *'"name"'* ]]
+}

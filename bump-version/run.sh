@@ -186,11 +186,11 @@ bump_version_files() {
 
     zz-log i "Processing version file updates to $version"
 
-    echo "$bump_files" | while read -r bump_file_json; do
+    printf '%s\n' "$bump_files" | while read -r bump_file_json; do
         [ -z "$bump_file_json" ] || [ "$bump_file_json" = "null" ] && continue
 
-        local filename=$(echo "$bump_file_json" | jq -r '.filename // empty')
-        local type=$(echo "$bump_file_json" | jq -r '.type // "json"')
+        local filename=$(printf '%s\n' "$bump_file_json" | jq -r '.filename // empty')
+        local type=$(printf '%s\n' "$bump_file_json" | jq -r '.type // "json"')
 
         # Handle workspace operations (type ends with @ws)
         local is_workspace=false
