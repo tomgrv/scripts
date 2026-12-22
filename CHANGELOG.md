@@ -1,5 +1,20 @@
 # Changelog
 
+## 6.8.0 (2026-12-22)
+
+*Commits from: v6.7.0..HEAD*
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v6.7.0' into develop
+### 📦 scripts-ovh-email-mxplan changes
+
+#### Features
+
+- ✨ scripts ovh-email-mxplan-* pour les boîtes MX Plan OVH (#121)
+
 ## 6.7.0 (2026-12-22)
 
 *Commits from: v6.6.0..HEAD*
@@ -1154,6 +1169,7 @@ _Commits from: 1f8f641ab8346b0a06735380ec9553077d56304f..HEAD_
 #### Other changes
 
 - install a script's config/ dir alongside it in the bin dir
+
 
 
 

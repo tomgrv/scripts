@@ -1,7 +1,7 @@
 {
   "name": "@tomgrv/scripts",
   "description": "Reusable POSIX shell scripts shared across tomgrv devcontainer-features and vps",
-  "version": "6.7.0",
+  "version": "6.8.0",
   "config": {
     "commitizen": {
       "path": "@commitlint/cz-commitlint"
@@ -204,6 +204,10 @@
     "tf-tenant-plan",
     "tf-tenant-apply",
     "tf-tenant-output",
+    "ovh",
+    "ovh-email-mxplan",
+    "ovh-email-mxplan-service",
+    "ovh-email-mxplan-account",
     "feature",
     "feature-context",
     "edit-script",
