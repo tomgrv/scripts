@@ -448,7 +448,9 @@ fi
 
 if [ -n "$allow" ]; then
     zz-log w "Additional properties allowed at root level"
-    schema=$(printf '%s\n' "$schema" | jq '. + {"additionalProperties": true}' -)
+    schema=$(printf '%s\n' "$schema" | jq '. + {"additionalProperties": true}' -) && [ -n "$schema" ] || {
+        zz-log e "Unable to allow additional properties in schema" && exit 1
+    }
 fi
 
 hash=$(
