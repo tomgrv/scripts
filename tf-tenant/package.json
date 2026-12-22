@@ -9,7 +9,12 @@
     "test": "bats test.bats"
   },
   "peerDependencies": {
-    "@tomgrv/scripts-zz-dispatch": "*"
+    "@tomgrv/scripts-zz-dispatch": "*",
+    "@tomgrv/scripts-tf-tenant-apply": "*",
+    "@tomgrv/scripts-tf-tenant-init": "*",
+    "@tomgrv/scripts-tf-tenant-output": "*",
+    "@tomgrv/scripts-tf-tenant-plan": "*",
+    "@tomgrv/scripts-tf-tenant-set": "*"
   },
   "private": true
 }
