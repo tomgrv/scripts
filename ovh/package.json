@@ -1,0 +1,17 @@
+{
+  "name": "@tomgrv/scripts-ovh",
+  "version": "6.6.0",
+  "description": "Signed OVH API call: curl and authentication for the ovh-* scripts",
+  "bin": {
+    "ovh": "run.sh"
+  },
+  "scripts": {
+    "test": "bats test.bats"
+  },
+  "peerDependencies": {
+    "@tomgrv/scripts-zz-args": "*",
+    "@tomgrv/scripts-zz-colors": "*",
+    "@tomgrv/scripts-zz-log": "*"
+  },
+  "private": true
+}

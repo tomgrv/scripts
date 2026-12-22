@@ -1,0 +1,18 @@
+{
+  "name": "@tomgrv/scripts-ovh-email-mxplan-service",
+  "version": "6.6.0",
+  "description": "Print the MX Plan service of a domain",
+  "bin": {
+    "ovh-email-mxplan-service": "run.sh"
+  },
+  "scripts": {
+    "test": "bats test.bats"
+  },
+  "peerDependencies": {
+    "@tomgrv/scripts-zz-args": "*",
+    "@tomgrv/scripts-zz-colors": "*",
+    "@tomgrv/scripts-zz-log": "*",
+    "@tomgrv/scripts-ovh": "*"
+  },
+  "private": true
+}
