@@ -112,3 +112,13 @@ EOF
     run json-validate -f local -l true bad.json
     [ "$status" -ne 0 ]
 }
+
+@test "json-validate -a keeps backslashes in the schema intact (no shell echo escape expansion)" {
+    cat >schema.json <<'EOF2'
+{"type":"object","properties":{"name":{"type":"string","pattern":"^[a-z]\\.[a-z]+$"}}}
+EOF2
+    echo '{"name":"a.b"}' >x.json
+    run json-validate -a -s schema.json x.json
+    [ "$status" -eq 0 ]
+    [[ "$output" != *"parse error"* ]]
+}
