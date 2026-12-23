@@ -41,7 +41,7 @@
 # Still not on PATH afterwards -> error, exit 1.
 #
 # Idempotent: resolved tools are skipped in ~0ms via `command -v`, unless
-# --force or @<ref> is given, or the tool is a script of this repo installed from a
+# -f/--force or @<ref> is given (-f applies to every requested tool, external ones included), or the tool is a script of this repo installed from a
 # moving ref (main) more than ZZ_CACHE_TTL minutes ago: it is then refreshed, so an
 # installed copy cannot fall behind the steps that call it. Unreachable source: the
 # installed copy is kept, with a warning, and tried again after the same delay.
@@ -82,6 +82,22 @@ ZZ_CACHE_DIR="${ZZ_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/zz_scripts}"
 ZZ_CACHE_TTL="${ZZ_CACHE_TTL:-1440}"
 
 # --- functions: resolve a source, install scripts and tools, then use_tools.
+
+# As root, warn when zz-use already sits in a user-level local bin (HOME's,
+# or the sudo caller's): a root run installs elsewhere (/usr/local/bin first),
+# shadowing that copy and leaving root-owned files behind.
+warn_root_local_bin() {
+    local home dir
+
+    [ "$(id -u)" -eq 0 ] || return 0
+    for home in "$HOME" "$(getent passwd "${SUDO_USER:-}" 2>/dev/null | cut -d: -f6)"; do
+        dir="${home}/.local/bin"
+        if [ -n "$home" ] && [ -x "${dir}/zz-use" ]; then
+            zz-log w "Running as root while {Purple zz-use} is already installed in {U ${dir}}: installs go elsewhere and may shadow it. Run as that user instead."
+            return 0
+        fi
+    done
+}
 
 # Every temp dir this script creates is cleaned up through this single
 # mechanism instead of each having its own EXIT trap (which would clobber
@@ -609,13 +625,12 @@ use_tools() {
             ;;
         esac
 
-        # A plain, default-origin, unversioned request (or --force on a
-        # non-zz- tool, which --force doesn't apply to) can be skipped if
-        # actually installed. A pinned ref or non-default origin is
+        # A plain, default-origin, unversioned request can be skipped if
+        # actually installed (never under --force). A pinned ref or non-default origin is
         # skipped only when the stamp left by its last install names the
         # same origin@ref (local and git-root origins always reinstall, so
         # edits to a sibling checkout are picked up).
-        if [ "$force" -eq 0 ] || { [ "${tool#zz-}" = "$tool" ] && [ "$tool" != "zz" ]; }; then
+        if [ "$force" -eq 0 ]; then
             if [ -z "$ref" ] && [ "$origin" = "$ZZ_ORIGIN" ]; then
                 if has_tool "$tool"; then
                     if is_stale "$have_path" "$tool"; then
@@ -745,6 +760,7 @@ x tool exec_arg Install <tool> and exec into it with the remaining arguments as 
 help
     )" || return 1
     [ -z "$force_flag" ] || force=1
+    warn_root_local_bin
     use_tools "$@" ${exec_tool:+"$exec_tool"}
 }
 

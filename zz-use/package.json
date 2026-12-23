@@ -1,18 +1,18 @@
 {
-  "name": "@tomgrv/scripts-zz-use",
-  "version": "6.3.0",
-  "description": "Activator: on-demand dependency management (apt/download, and single-shot zz-* bundle install)",
-  "bin": {
-    "zz-use": "run.sh"
-  },
-  "scripts": {
-    "test": "bats test.bats"
-  },
-  "peerDependencies": {
-    "@tomgrv/scripts-zz-bindir": "*",
-    "@tomgrv/scripts-zz-colors": "*",
-    "@tomgrv/scripts-zz-install": "*",
-    "@tomgrv/scripts-zz-log": "*"
-  },
-  "private": true
+    "name": "@tomgrv/scripts-zz-use",
+    "version": "6.9.0",
+    "description": "Activator: on-demand dependency management (apt/download, and single-shot zz-* bundle install)",
+    "bin": {
+        "zz-use": "run.sh"
+    },
+    "scripts": {
+        "test": "bats test.bats"
+    },
+    "peerDependencies": {
+        "@tomgrv/scripts-zz-bindir": "*",
+        "@tomgrv/scripts-zz-colors": "*",
+        "@tomgrv/scripts-zz-install": "*",
+        "@tomgrv/scripts-zz-log": "*"
+    },
+    "private": true
 }

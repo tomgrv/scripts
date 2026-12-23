@@ -4,9 +4,11 @@
     "features": {
         "ghcr.io/tomgrv/devcontainer-features/ai-coding:11": {},
         "ghcr.io/tomgrv/devcontainer-features/githooks:11": {},
-        "ghcr.io/tomgrv/devcontainer-features/gitutils:11": {}
+        "ghcr.io/tomgrv/devcontainer-features/gitutils:11": {},
+        "ghcr.io/tomgrv/devcontainer-features/gitversion:11": {}
     },
     "postStartCommand": {
+        "npm": "if [ -f package.json ] && command -v npm > /dev/null 2>&1; then npm install; fi",
         "safe": "git config --global --add safe.directory \"${containerWorkspaceFolder:-.}\""
     },
     "customizations": {}

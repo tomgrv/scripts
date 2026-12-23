@@ -31,6 +31,34 @@
                 ],
                 "matcher": "Bash"
             }
+        ],
+        "SessionStart": [
+            {
+                "hooks": [
+                    {
+                        "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/harness-startup.sh",
+                        "type": "command"
+                    }
+                ]
+            },
+            {
+                "hooks": [
+                    {
+                        "command": "sh \"$CLAUDE_PROJECT_DIR/.husky/install.sh\"",
+                        "type": "command"
+                    }
+                ]
+            }
+        ],
+        "Stop": [
+            {
+                "hooks": [
+                    {
+                        "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/harness-stop.sh",
+                        "type": "command"
+                    }
+                ]
+            }
         ]
     },
     "outputStyle": "Caveman",

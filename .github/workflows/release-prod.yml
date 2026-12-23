@@ -1,7 +1,6 @@
 # @format
 
 name: 'Release Prod'
-
 on:
   workflow_dispatch:
     inputs:
@@ -9,12 +8,10 @@ on:
         description: 'Run through beta/prod without pushing to main (verification only)'
         type: boolean
         default: false
-
 permissions:
   contents: write
   pull-requests: write
   issues: write
-
 jobs:
   release-prod:
     runs-on: ubuntu-latest
@@ -24,9 +21,13 @@ jobs:
         with:
           fetch-depth: 0
           ref: develop
-
       - name: Release promote
         uses: tomgrv/actions/release-promote@v5
         with:
           scripts-ref: v6
           dry-run: ${{ inputs.dry_run == true }}
+    name: Release to production
+    timeout-minutes: 30
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
