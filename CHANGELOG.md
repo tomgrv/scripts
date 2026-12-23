@@ -1,14 +1,40 @@
+<!-- @format -->
+
 # Changelog
+
+## 6.9.0 (2026-12-23)
+
+_Commits from: v6.8.0..HEAD_
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v6.8.0' into develop
+- 🔧 update features (#117)
+
+### 📦 scripts-yaml-merge changes
+
+#### Bug Fixes
+
+- 🐛 keep ambiguous YAML strings quoted, infer indent from nesting (#124)
+
+### 📦 scripts-zz-use changes
+
+#### Features
+
+- ✨ apply -f to every tool and warn on root with user-local install (#123)
 
 ## 6.8.0 (2026-12-22)
 
-*Commits from: v6.7.0..HEAD*
+_Commits from: v6.7.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v6.7.0' into develop
+
 ### 📦 scripts-ovh-email-mxplan changes
 
 #### Features
@@ -17,13 +43,14 @@
 
 ## 6.7.0 (2026-12-22)
 
-*Commits from: v6.6.0..HEAD*
+_Commits from: v6.6.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v6.6.0' into develop
+
 ### 📦 scripts-json-validate changes
 
 #### Bug Fixes
@@ -32,13 +59,14 @@
 
 ## 6.6.0 (2026-12-22)
 
-*Commits from: v6.5.0..HEAD*
+_Commits from: v6.5.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v6.5.0' into develop
+
 ### 📦 scripts-tf-tenant changes
 
 #### Bug Fixes
@@ -47,7 +75,7 @@
 
 ## 6.5.0 (2026-12-13)
 
-*Commits from: v6.4.0..HEAD*
+_Commits from: v6.4.0..HEAD_
 
 ### 📂 Unscoped changes
 
@@ -55,6 +83,7 @@
 
 - Merge tag 'v6.4.0' into develop
 - 🔧 🏷️ add the parked label and clarify priority labels (#118)
+
 ### 📦 deps changes
 
 #### Other changes
@@ -63,7 +92,7 @@
 
 ## 6.4.0 (2026-12-11)
 
-*Commits from: v6.3.0..HEAD*
+_Commits from: v6.3.0..HEAD_
 
 ### 📂 Unscoped changes
 
@@ -71,6 +100,7 @@
 
 - Merge tag 'v6.3.0' into develop
 - 🔧 update features (#102)
+
 ### 📦 scripts-feature-install changes
 
 #### Bug Fixes
@@ -89,13 +119,14 @@
 
 ## 6.3.0 (2026-12-09)
 
-*Commits from: v6.2.0..HEAD*
+_Commits from: v6.2.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v6.2.0' into develop
+
 ### 📦 scripts-yaml-merge changes
 
 #### Features
@@ -110,13 +141,14 @@
 
 ## 6.2.0 (2026-12-05)
 
-*Commits from: v6.1.0..HEAD*
+_Commits from: v6.1.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v6.1.0' into develop
+
 ### 📦 scripts-tf changes
 
 #### Features
@@ -129,13 +161,14 @@
 
 ## 6.1.0 (2026-12-05)
 
-*Commits from: v6.0.0..HEAD*
+_Commits from: v6.0.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v6.0.0' into develop
+
 ### 📦 scripts-tf changes
 
 #### Features
@@ -144,11 +177,12 @@
 
 ## 6.0.0 (2026-10-28)
 
-*Commits from: v5.3.0..HEAD*
+_Commits from: v5.3.0..HEAD_
 
 ### 💥 BREAKING CHANGES
 
 - the zz-update command is removed.
+
 ### 📂 Unscoped changes
 
 #### Other changes
@@ -157,13 +191,14 @@
 
 ## 5.3.0 (2026-10-28)
 
-*Commits from: v5.2.0..HEAD*
+_Commits from: v5.2.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v5.2.0' into develop
+
 ### 📦 scripts-zz-menu changes
 
 #### Features
@@ -172,13 +207,14 @@
 
 ## 5.2.0 (2026-10-27)
 
-*Commits from: v5.1.0..HEAD*
+_Commits from: v5.1.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v5.1.0' into develop
+
 ### 📦 scripts-zz-setup changes
 
 #### Features
@@ -188,13 +224,14 @@
 
 ## 5.1.0 (2026-10-25)
 
-*Commits from: v5.0.0..HEAD*
+_Commits from: v5.0.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v5.0.0' into develop
+
 ### 📦 scripts-zz-install changes
 
 #### Features
@@ -203,16 +240,18 @@
 
 ## 5.0.0 (2026-10-24)
 
-*Commits from: v4.12.0..HEAD*
+_Commits from: v4.12.0..HEAD_
 
 ### 💥 BREAKING CHANGES
 
 - zz-input is now zz-load. With a command, zz-call exports the declared outputs only, and a required input left empty now fails unless -n is given.
+
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v4.12.0' into develop
+
 ### 📦 scripts-git-align changes
 
 #### Bug Fixes
@@ -234,13 +273,14 @@
 
 ## 4.12.0 (2026-10-23)
 
-*Commits from: v4.11.0..HEAD*
+_Commits from: v4.11.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v4.11.0' into develop
+
 ### 📦 scripts-ws-list changes
 
 #### Other changes
@@ -249,13 +289,14 @@
 
 ## 4.11.0 (2026-10-23)
 
-*Commits from: v4.10.0..HEAD*
+_Commits from: v4.10.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v4.10.0' into develop
+
 ### 📦 scripts-zz-setup changes
 
 #### Other changes
@@ -264,13 +305,14 @@
 
 ## 4.10.0 (2026-10-23)
 
-*Commits from: v4.9.0..HEAD*
+_Commits from: v4.9.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v4.9.0' into develop
+
 ### 📦 scripts-yaml-render changes
 
 #### Features
@@ -279,13 +321,14 @@
 
 ## 4.9.0 (2026-10-22)
 
-*Commits from: v4.8.0..HEAD*
+_Commits from: v4.8.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v4.8.0' into develop
+
 ### 📦 scripts-feature-configure changes
 
 #### Bug Fixes
@@ -312,13 +355,14 @@
 
 ## 4.8.0 (2026-10-22)
 
-*Commits from: v4.7.0..HEAD*
+_Commits from: v4.7.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v4.7.0' into develop
+
 ### 📦 scripts-zz changes
 
 #### Other changes
@@ -327,13 +371,14 @@
 
 ## 4.7.0 (2026-10-22)
 
-*Commits from: v4.6.0..HEAD*
+_Commits from: v4.6.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v4.6.0' into develop
+
 ### 📦 scripts-feature-configure changes
 
 #### Other changes
@@ -342,13 +387,14 @@
 
 ## 4.6.0 (2026-10-22)
 
-*Commits from: v4.5.0..HEAD*
+_Commits from: v4.5.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v4.5.0' into develop
+
 ### 📦 scripts-json-validate changes
 
 #### Other changes
@@ -363,13 +409,14 @@
 
 ## 4.5.0 (2026-10-22)
 
-*Commits from: v4.4.0..HEAD*
+_Commits from: v4.4.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v4.4.0' into develop
+
 ### 📦 scripts-zz changes
 
 #### Other changes
@@ -378,13 +425,14 @@
 
 ## 4.4.0 (2026-10-21)
 
-*Commits from: v4.3.0..HEAD*
+_Commits from: v4.3.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v4.3.0' into develop
+
 ### 📦 scripts-feature-configure changes
 
 #### Bug Fixes
@@ -393,13 +441,14 @@
 
 ## 4.3.0 (2026-10-20)
 
-*Commits from: v4.2.0..HEAD*
+_Commits from: v4.2.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v4.2.0' into develop
+
 ### 📦 scripts-zz-setup changes
 
 #### Other changes
@@ -408,13 +457,14 @@
 
 ## 4.2.0 (2026-10-19)
 
-*Commits from: v4.1.0..HEAD*
+_Commits from: v4.1.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v4.1.0' into develop
+
 ### 📦 scripts-zz-setup changes
 
 #### Features
@@ -423,13 +473,14 @@
 
 ## 4.1.0 (2026-10-17)
 
-*Commits from: v4.0.0..HEAD*
+_Commits from: v4.0.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v4.0.0' into develop
+
 ### 📦 scripts-zz-setup changes
 
 #### Features
@@ -438,11 +489,12 @@
 
 ## 4.0.0 (2026-10-17)
 
-*Commits from: v3.1.0..HEAD*
+_Commits from: v3.1.0..HEAD_
 
 ### 💥 BREAKING CHANGES
 
 - 💥 ✨ runnable workspaces declare engines.zz-setup (#77)
+
 ### 📂 Unscoped changes
 
 #### Other changes
@@ -451,13 +503,14 @@
 
 ## 3.1.0 (2026-10-15)
 
-*Commits from: v3.0.0..HEAD*
+_Commits from: v3.0.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v3.0.0' into develop
+
 ### 📦 scripts-ws-list changes
 
 #### Other changes
@@ -466,16 +519,18 @@
 
 ## 3.0.0 (2026-10-15)
 
-*Commits from: v2.2.0..HEAD*
+_Commits from: v2.2.0..HEAD_
 
 ### 💥 BREAKING CHANGES
 
 - git-workspaces (and the `git workspaces` subcommand) and
+
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v2.2.0' into develop
+
 ### 📦 scripts-zz-persist changes
 
 #### Bug Fixes
@@ -484,7 +539,7 @@
 
 ## 2.2.0 (2026-10-14)
 
-*Commits from: v2.1.0..HEAD*
+_Commits from: v2.1.0..HEAD_
 
 ### 📂 Unscoped changes
 
@@ -492,6 +547,7 @@
 
 - Merge tag 'v2.1.0' into develop
 - update features (#68)
+
 ### 📦 scripts-zz-setup changes
 
 #### Features
@@ -507,13 +563,14 @@
 
 ## 2.1.0 (2026-10-08)
 
-*Commits from: v2.0.0..HEAD*
+_Commits from: v2.0.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v2.0.0' into develop
+
 ### 📦 scripts-zz-use changes
 
 #### Other changes
@@ -523,11 +580,12 @@
 
 ## 2.0.0 (2026-10-07)
 
-*Commits from: v1.2.0..HEAD*
+_Commits from: v1.2.0..HEAD_
 
 ### 💥 BREAKING CHANGES
 
 - install-feature, configure-feature and resolve-context no longer exist; use feature-install, feature-configure and feature-context (packages @tomgrv/scripts-feature-*).
+
 ### 📂 Unscoped changes
 
 #### Other changes
@@ -536,13 +594,14 @@
 
 ## 1.2.0 (2026-10-07)
 
-*Commits from: v1.1.0..HEAD*
+_Commits from: v1.1.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v1.1.0' into develop
+
 ### 📦 scripts-zz-use changes
 
 #### Other changes
@@ -551,13 +610,14 @@
 
 ## 1.1.0 (2026-10-07)
 
-*Commits from: v1.0.0..HEAD*
+_Commits from: v1.0.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v1.0.0' into develop
+
 ### 📦 scripts-zz-use changes
 
 #### Bug Fixes
@@ -566,11 +626,12 @@
 
 ## 1.0.0 (2026-10-07)
 
-*Commits from: v0.34.0..HEAD*
+_Commits from: v0.34.0..HEAD_
 
 ### 💥 BREAKING CHANGES
 
 - every zz_* command is now zz-* (zz-use, zz-log, zz-colors, ...), and the json/yaml tools are now json-<verb>/yaml-<verb>. Old names no longer exist; update callers.
+
 ### 📂 Unscoped changes
 
 #### Other changes
@@ -579,13 +640,14 @@
 
 ## 0.34.0 (2026-10-07)
 
-*Commits from: v0.33.0..HEAD*
+_Commits from: v0.33.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v0.33.0' into develop
+
 ### 📦 scripts-git-fix-orphans changes
 
 #### Features
@@ -594,13 +656,14 @@
 
 ## 0.33.0 (2026-10-05)
 
-*Commits from: v0.32.0..HEAD*
+_Commits from: v0.32.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v0.32.0' into develop
+
 ### 📦 scripts-configure-feature changes
 
 #### Features
@@ -615,13 +678,14 @@
 
 ## 0.32.0 (2026-10-05)
 
-*Commits from: v0.31.0..HEAD*
+_Commits from: v0.31.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v0.31.0' into develop
+
 ### 📦 scripts-zz_menu changes
 
 #### Features
@@ -630,13 +694,14 @@
 
 ## 0.31.0 (2026-10-03)
 
-*Commits from: v0.30.0..HEAD*
+_Commits from: v0.30.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v0.30.0' into develop
+
 ### 📦 scripts-merge-yaml changes
 
 #### Bug Fixes
@@ -657,13 +722,14 @@
 
 ## 0.30.0 (2026-09-29)
 
-*Commits from: v0.29.0..HEAD*
+_Commits from: v0.29.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v0.29.0' into develop
+
 ### 📦 scripts-zz_install changes
 
 #### Features
@@ -672,13 +738,14 @@
 
 ## 0.29.0 (2026-09-28)
 
-*Commits from: v0.28.0..HEAD*
+_Commits from: v0.28.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v0.28.0' into develop
+
 ### 📦 scripts-merge-yaml changes
 
 #### Bug Fixes
@@ -687,13 +754,14 @@
 
 ## 0.28.0 (2026-09-28)
 
-*Commits from: v0.27.0..HEAD*
+_Commits from: v0.27.0..HEAD_
 
 ### 📂 Unscoped changes
 
 #### Other changes
 
 - Merge tag 'v0.27.0' into develop
+
 ### 📦 scripts-merge-yaml changes
 
 #### Bug Fixes
@@ -1170,46 +1238,6 @@ _Commits from: 1f8f641ab8346b0a06735380ec9553077d56304f..HEAD_
 
 - install a script's config/ dir alongside it in the bin dir
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ---
-*Generated on 2026-12-22 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*
+
+_Generated on 2026-12-23 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)_
