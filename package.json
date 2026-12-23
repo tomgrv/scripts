@@ -86,6 +86,7 @@
         "tf-tenant-apply",
         "tf-tenant-output",
         "ovh",
+        "ovh-email",
         "ovh-email-mxplan",
         "ovh-email-mxplan-service",
         "ovh-email-mxplan-account",
@@ -242,13 +243,10 @@
         ]
     },
     "lint-staged": {
-        "!(*package-lock).{js,jsx,ts,tsx,md,html,css,vue,yaml,yml,json}": [
-            "npx --yes prettier --write"
-        ],
-        "!(*schema|package-lock).json": [
+        "!(*schema|**/*lock|*lock).json": [
             "json-normalize -c -w -a -i -t 4 -f local -l true"
         ],
-        "!(templates/**/*|.agents/**|**/package-lock|package-lock).{js,jsx,ts,tsx,md,html,css,vue,yaml,yml,json}": [
+        "!(templates/**/*|.agents/**|**/*lock|*lock).{js,jsx,ts,tsx,md,html,css,vue,yaml,yml,json}": [
             "npx --yes prettier --write"
         ],
         "composer.json": [

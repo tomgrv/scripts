@@ -1,0 +1,16 @@
+{
+    "name": "@tomgrv/scripts-ovh-email",
+    "version": "6.8.0",
+    "description": "Dispatch to ovh-email-<subcommand> utilities",
+    "bin": {
+        "ovh-email": "run.sh"
+    },
+    "scripts": {
+        "test": "bats test.bats"
+    },
+    "peerDependencies": {
+        "@tomgrv/scripts-ovh-email-mxplan": "*",
+        "@tomgrv/scripts-zz-dispatch": "*"
+    },
+    "private": true
+}
