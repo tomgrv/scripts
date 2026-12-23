@@ -2,7 +2,7 @@
 
 # Decision policy
 
-Sources: [functional agent prompt](./prompts/functional-agent.md) (sections 4F, 5, 6) and [Chief of Staff prompt](./prompts/chief-of-staff.md) (sections 4B, 9, 10). Status of this file: Unverified until a human reviews it (see `agent-context.yaml`).
+Sources: [engineer prompt](./prompts/engineer.md) (sections 4F, 5, 6) and [Chief of Staff prompt](./prompts/chief-of-staff.md) (sections 4B, 9, 10). Status of this file: Unverified until a human reviews it (see `agent-context.yaml`).
 
 ## Decision records
 

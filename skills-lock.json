@@ -84,6 +84,22 @@
       "source": "JuliusBrussee/caveman",
       "sourceType": "github"
     },
+    "code-task-generator": {
+      "commit": "8bdda208b8bbc3c5f840d06fadf2c2f54ccc3e3a",
+      "computedHash": "e15b411ba256500e2638a9f79d9a174f1b977ae4c44286cbfef6954f4a7bb765",
+      "ref": "skills-dist",
+      "skillPath": "skills/code-task-generator/SKILL.md",
+      "source": "strands-agents/agent-sop",
+      "sourceType": "github"
+    },
+    "codebase-summary": {
+      "commit": "8bdda208b8bbc3c5f840d06fadf2c2f54ccc3e3a",
+      "computedHash": "e5b375c3620570dc5f9cd22b632b762c61e9b8e152488f248e5595af9da129f3",
+      "ref": "skills-dist",
+      "skillPath": "skills/codebase-summary/SKILL.md",
+      "source": "strands-agents/agent-sop",
+      "sourceType": "github"
+    },
     "harness": {
       "commit": "5fa75c3bc03902dd5e159ca157ddb975971a6599",
       "computedHash": "bed1d0ee0a57ba96ea7653be26d5e373a8b079c71af545817d2c9d80ef8d600e",
