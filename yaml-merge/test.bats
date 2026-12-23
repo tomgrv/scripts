@@ -241,3 +241,113 @@ EOF2
     ! grep -q '/tmp/\$\$' "$BATS_TEST_DIRNAME/run.sh"
     grep -q 'mktemp -d' "$BATS_TEST_DIRNAME/run.sh"
 }
+
+@test "yaml-merge keeps every case variant of YAML 1.1 booleans quoted" {
+    printf 'a: 1\n' >target.yaml
+    cat >source.yaml <<'YAML'
+k1: "Y"
+k2: "NO"
+k3: "Yes"
+k4: "OFF"
+k5: "On"
+k6: "TRUE"
+YAML
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    grep -q '^k1: "Y"$' target.yaml
+    grep -q '^k2: "NO"$' target.yaml
+    grep -q '^k3: "Yes"$' target.yaml
+    grep -q '^k4: "OFF"$' target.yaml
+    grep -q '^k5: "On"$' target.yaml
+    grep -q '^k6: "TRUE"$' target.yaml
+}
+
+@test "yaml-merge keeps numeric-looking and null-looking source strings quoted" {
+    printf 'a: 1\n' >target.yaml
+    cat >source.yaml <<'YAML'
+n1: "123"
+n2: "010"
+n3: "1:30"
+n4: "12:30:45"
+n5: "1e3"
+n6: "~"
+n7: "null"
+n8: ""
+YAML
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(yq -o=json -I0 . target.yaml)" = '{"a":1,"n1":"123","n2":"010","n3":"1:30","n4":"12:30:45","n5":"1e3","n6":"~","n7":"null","n8":""}' ]
+    grep -q '^n3: "1:30"$' target.yaml
+}
+
+@test "yaml-merge quotes ambiguous source keys but not workflow 'on'" {
+    printf 'a: 1\n' >target.yaml
+    printf '"yes": 1\n"No": 2\n"on": 3\n"1": 4\n' >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    grep -q '^"yes": 1$' target.yaml
+    grep -q '^"No": 2$' target.yaml
+    grep -q '^on: 3$' target.yaml
+    [ "$(yq -o=json -I0 '.["1"]' target.yaml)" = "4" ]
+}
+
+@test "yaml-merge round-trips escapes, quotes and special characters unchanged" {
+    printf 'a: 1\n' >target.yaml
+    cat >source.yaml <<'YAML'
+s: "line1\nline2"
+t: "tab\there"
+u: "q\"x"
+v: 'back\slash'
+w: "\\"
+x: "trailing "
+y: 'it''s'
+z: 'a: b # c'
+e: "héllo ✓"
+YAML
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(yq -o=json -I0 'del(.a)' target.yaml)" = "$(yq -o=json -I0 . source.yaml)" ]
+}
+
+@test "yaml-merge leaves quoting and block scalars of the target untouched" {
+    printf "v: 'yes'\nn: \"123\"\nd: 'it''s'\ne: \"a\\\\tb\"\nm: |\n  one\n  two\n" >target.yaml
+    cp target.yaml before.yaml
+    printf 'z: 1\n' >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(head -n 7 target.yaml)" = "$(cat before.yaml)" ]
+    [ "$(tail -n 1 target.yaml)" = "z: 1" ]
+}
+
+@test "yaml-merge infers the indent from nesting, not from block-scalar bodies" {
+    printf 'a:\n    b: 1\nc: |\n  text\n' >target.yaml
+    printf 'a:\n    d: 2\n' >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    grep -qE '^    b: 1$' target.yaml
+    grep -qE '^    d: 2$' target.yaml
+}
+
+@test "yaml-merge preserves an odd 3-space indent through nested levels" {
+    printf 'a:\n   b:\n      c: 1\n' >target.yaml
+    printf 'a:\n   b:\n      d: 2\n' >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(cat target.yaml)" = $'a:\n   b:\n      c: 1\n      d: 2' ]
+}
+
+@test "yaml-merge rejects a tab-indented target as invalid YAML" {
+    printf 'a:\n\tb: 1\n' >target.yaml
+    printf 'c: 2\n' >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"not a valid YAML"* ]]
+}
+
+@test "yaml-merge rejects a multi-document target with a clear error" {
+    printf 'a: 1\n---\nb: 2\n' >target.yaml
+    printf 'c: 3\n' >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"several YAML documents"* ]]
+}
