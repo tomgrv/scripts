@@ -34,15 +34,18 @@ elif ! yq_err=$(yq -o=json . "$target" 2>&1 >/dev/null); then
 fi
 
 if [ -z "${indent:-}" ]; then
-    # Infer the target's indentation when -i was not supplied.
+    # Infer the target's indentation when -i was not supplied: the smallest step
+    # from a "key:" line to its first child. Block-scalar bodies, comments and
+    # list items under their key (step 0) do not count.
+    # shortcut: a block-scalar body line ending in a colon can skew the guess, -i overrides
     indent=$(awk '
+        /^[ ]*(#.*)?$/ { next }
         {
-            line=$0
-            sub(/^[ ]*/, "", line)
-            if (line == "" || line ~ /^#/) next
             match($0, /^[ ]*/)
             width=RLENGTH
-            if (width > 0 && (indent == "" || width < indent)) indent=width
+            if (parent != "" && width > pw && (indent == "" || width - pw < indent)) indent=width - pw
+            parent=""
+            if ($0 ~ /^[ ]*[^ #-][^#]*:[ ]*(#.*)?$/) { parent=1; pw=width }
         }
         END { if (indent != "") print indent }
     ' "$target")
@@ -51,6 +54,12 @@ indent=${indent:-2}
 
 if [ "$source" = "-" ]; then
     source=/dev/stdin
+fi
+
+# One document per file: jq would otherwise choke on the concatenated JSON.
+if [ "$(yq ea '[.] | length' "$target")" -gt 1 ]; then
+    zz-log e "Target file {U $target} holds several YAML documents, which is not supported"
+    exit 1
 fi
 
 zz-log i "Merging YAML from {U $source} into {U $target}..."
@@ -109,10 +118,13 @@ def merge($a; $b):
 merge($a; $b)
 ' | yq -p=json -o=yaml -P . >"$tmp/merged"
 
-# Keep ambiguous JSON string values quoted; JSON/YAML transcoding otherwise
-# can render values such as "yes" as an unquoted scalar.
-yq -i -P \
-    '(.. | select(tag == "!!str") | select(. == "y" or . == "yes" or . == "n" or . == "no" or . == "true" or . == "false" or . == "on" or . == "off")) style="double"' \
+# Keep ambiguous JSON strings quoted; JSON/YAML transcoding otherwise renders
+# values such as "yes" as an unquoted scalar, which YAML 1.1 parsers read as a
+# boolean (any case: Y, NO, On...) or a base-60 number (1:30). Keys get the
+# same treatment, except "on" which GitHub workflows need unquoted.
+yq -i \
+    '(.. | select(tag == "!!str") | select(test("(?i)^(y|yes|n|no|true|false|on|off)$") or test("^[-+]?[0-9][0-9_]*(:[0-5]?[0-9])+(\\.[0-9_]*)?$"))) style="double"
+    | (.. | key | select(tag == "!!str") | select(test("(?i)^(yes|no|true|false|off)$") or test("^[-+]?[0-9][0-9_]*(:[0-5]?[0-9])+(\\.[0-9_]*)?$"))) style="double"' \
     "$tmp/merged"
 
 # jq only computes the merged values; overlay them onto the original target

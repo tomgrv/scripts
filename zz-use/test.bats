@@ -119,6 +119,25 @@ teardown() {
     rm -rf "$bindir"
 }
 
+@test "zz-use --force also re-installs a non-zz tool already on PATH" {
+    run env ZZ_DEBUG=1 zz-use --force sh
+    [[ "$output" == *"Installing"* ]]
+    [[ "$output" != *"already available"* ]]
+}
+
+@test "zz-use warns when run as root while already installed in ~/.local/bin" {
+    [ "$(id -u)" -eq 0 ] || skip "needs root"
+    home=$(mktemp -d)
+    mkdir -p "$home/.local/bin"
+    printf '#!/bin/sh\n' >"$home/.local/bin/zz-use"
+    chmod +x "$home/.local/bin/zz-use"
+    run env HOME="$home" zz-use sh
+    [[ "$output" == *"already installed in"* ]]
+    run env HOME="$(mktemp -d)" zz-use sh
+    [[ "$output" != *"already installed in"* ]]
+    rm -rf "$home"
+}
+
 @test "zz-use resolves a functional script's config/ folder alongside it" {
     bindir=$(mktemp -d)
     zz_use_bin=$(command -v zz-use)

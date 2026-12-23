@@ -22,7 +22,8 @@ entry instead of duplicated. Elements with neither key are deduped by equality.
 yaml-merge [-i indent] <target> <source>
 ```
 
-By default, the target file's existing indentation is preserved. Use `-i`
+By default, the target file's existing indentation is preserved (inferred from
+the smallest `key:` to child step). Use `-i`
 to override it explicitly.
 
 ## Dependencies
@@ -51,6 +52,10 @@ bats test.bats
 - unions and dedupes array values, recursively merges nested objects
 - keeps the target's comments, key order and flow style
 - keeps target values on scalar and type conflicts
-- keeps ambiguous source strings quoted
+- keeps ambiguous source strings quoted: YAML 1.1 booleans in any case (`Y`, `NO`, `On`), base-60 numbers (`1:30`), numeric/null-looking text; ambiguous keys too, except `on`
+- round-trips escapes, quotes and special characters without changing the value
+- leaves the target's own quoting and block scalars untouched
+- infers the indent from nesting (not block-scalar bodies), including odd widths
+- rejects tab-indented and multi-document targets with a clear error
 - fills an empty target from the source
 - preserves the target's indentation by default, honours `-i` otherwise
