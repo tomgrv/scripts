@@ -1,6 +1,25 @@
-<!-- @format -->
-
 # Changelog
+
+## 6.10.0 (2026-12-25)
+
+*Commits from: v6.9.0..HEAD*
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v6.9.0' into develop
+### 📦 scripts-ovh-email changes
+
+#### Features
+
+- ✨ add initial OVH email scripts and configuration
+
+### 📦 scripts-zz-bindir changes
+
+#### Bug Fixes
+
+- 🐛 🔇 log skipped bin dir as info, not annotation (#127)
 
 ## 6.9.0 (2026-12-23)
 
@@ -1238,6 +1257,6 @@ _Commits from: 1f8f641ab8346b0a06735380ec9553077d56304f..HEAD_
 
 - install a script's config/ dir alongside it in the bin dir
 
----
 
-_Generated on 2026-12-23 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)_
+---
+*Generated on 2026-12-25 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*
