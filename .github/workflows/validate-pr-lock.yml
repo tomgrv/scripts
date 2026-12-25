@@ -14,7 +14,7 @@ permissions:
 jobs:
   validate-lock:
     name: Validate lock coherence
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v7
         with:

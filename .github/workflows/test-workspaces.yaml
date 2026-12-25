@@ -15,7 +15,7 @@ concurrency:
     cancel-in-progress: true
 jobs:
     list-packages:
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-slim
         timeout-minutes: 10
         outputs:
             packages: ${{ steps.list.outputs.packages }}
@@ -85,7 +85,7 @@ jobs:
             - test
             - repo-tests
         if: always()
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-slim
         timeout-minutes: 5
         steps:
             - name: Fail unless all tests are green
