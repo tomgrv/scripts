@@ -29,15 +29,15 @@ script (`sudo sh -c "$(curl ...)"`) rather than piping it into `sudo`, which
 does not forward typed answers to the prompts:
 
 ```sh
-sudo sh -c "$(curl -fsSL https://raw.githubusercontent.com/tomgrv/scripts/main/setup.sh)" setup <tool> [args...]
+sudo sh -c "$(curl -fsSL https://raw.githubusercontent.com/tomgrv/scripts/main/setup.sh)" setup < tool > [args...]
 ```
 
 Then get any tool by name, or run it straight away:
 
 ```sh
-zz-use git-fix-up json-validate     # install what is missing, skip what is there
-zz json-validate my.json            # install on demand, then run
-zz-use -x git-release-prod          # install, then exec
+zz-use git-fix-up json-validate # install what is missing, skip what is there
+zz json-validate my.json        # install on demand, then run
+zz-use -x git-release-prod      # install, then exec
 ```
 
 Git tools are installed as `git-<name>` and run as `git <name>`
@@ -71,7 +71,8 @@ Start a script by declaring what it needs, then parse its arguments:
 #!/bin/sh
 zz-use zz-colors zz-args jq
 
-eval $(zz-args "Say hello" $0 "$@" <<help
+eval $(
+    zz-args "Say hello" $0 "$@" << help
     n name    name    who to greet
 help
 )
@@ -111,60 +112,61 @@ own, or installed from npm: `npm install --save-dev ./json-validate`.
 
 ## Environment variables
 
-| Variable                                                                                                                     | Used by                                | Meaning                                                                                               |
-| ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `ZZ_ORIGIN`, `ZZ_ORIGIN_REF`                                                                                                 | `zz-use`, `setup.sh`                   | repository and ref tools are downloaded from (default `tomgrv/scripts`, `main`)                       |
-| `ZZ_CACHE_DIR`, `ZZ_CACHE_TTL`                                                                                               | `zz-use`                               | download cache (`~/.cache/zz_scripts`) and its lifetime in minutes (default 1440, `0` = always fetch) |
-| `ZZ_USE_CONFIG`, `ZZ_USE_REPO_URL`                                                                                           | `zz-use`                               | external-tool catalogue and repository URL overrides                                                  |
-| `ZZ_BIN_DIR`                                                                                                                 | `zz-bindir`                            | force the directory tools are linked into                                                             |
-| `ZZ_DEBUG`, `ZZ_LOG_INDENT`                                                                                                  | `zz-log`                               | debug lines; indentation of nested output                                                             |
-| `ZZ_INTERACTIVE`                                                                                                             | `zz-interactive` and every menu/prompt | `0` never asks (unattended); otherwise a terminal is used when there is one                           |
-| `ZZ_PROMPT_TTY`                                                                                                              | `zz-prompt`                            | `0` forbids reading `/dev/tty` when stdin is not a terminal                                           |
-| `NO_COLOR`                                                                                                                   | `zz-colors` (so every script)          | any non-empty value turns every colour code off (https://no-color.org)                                |
+| Variable                                                                                                                     | Used by                                | Meaning                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `ZZ_ORIGIN`, `ZZ_ORIGIN_REF`                                                                                                 | `zz-use`, `setup.sh`                   | repository and ref tools are downloaded from (default `tomgrv/scripts`, `main`)                           |
+| `ZZ_CACHE_DIR`, `ZZ_CACHE_TTL`                                                                                               | `zz-use`                               | download cache (`~/.cache/zz_scripts`) and its lifetime in minutes (default 1440, `0` = always fetch)     |
+| `ZZ_USE_CONFIG`, `ZZ_USE_REPO_URL`                                                                                           | `zz-use`                               | external-tool catalogue and repository URL overrides                                                      |
+| `ZZ_BIN_DIR`                                                                                                                 | `zz-bindir`                            | force the directory tools are linked into                                                                 |
+| `ZZ_DEBUG`, `ZZ_LOG_INDENT`                                                                                                  | `zz-log`                               | debug lines; indentation of nested output                                                                 |
+| `ZZ_INTERACTIVE`                                                                                                             | `zz-interactive` and every menu/prompt | `0` never asks (unattended); otherwise a terminal is used when there is one                               |
+| `ZZ_PROMPT_TTY`                                                                                                              | `zz-prompt`                            | `0` forbids reading `/dev/tty` when stdin is not a terminal                                               |
+| `NO_COLOR`                                                                                                                   | `zz-colors` (so every script)          | any non-empty value turns every colour code off (https://no-color.org)                                    |
 | `ZZ_PROMPT_MARK`, `ZZ_PROMPT_HINT`                                                                                           | `zz-prompt`, `zz-menu`                 | prompt line grammar: leading mark (default `#`), printf format of the hint (default `[%s]`, empty = none) |
-| `ZZ_PROMPT_ANSWERS`                                                                                                          | `zz-prompt`, `zz-menu`                 | file of scripted answers, one line per prompt (tests, unattended demos)                               |
-| `ZZ_SECRETS_FILE`                                                                                                            | `zz-persist -S`                        | the shared owner-only secrets file (default `/root/.zz-secrets.env`)                                  |
-| `ZZ_PROFILE_DIR`                                                                                                             | `zz-persist`, `zz-vars`                | where profile snippets are written (default `/etc/profile.d`)                                         |
-| `ZZ_SETUP_DIR`, `ZZ_SETUP_REF`, `ZZ_SETUP_URL_BASE`, `ZZ_SETUP_ENTRY`, `ZZ_SETUP_ENV_FILE`, `ZZ_SETUP_PROFILE`, `ZZ_ETC_DIR` | `zz-setup`                             | checkout location, ref, git host, entrypoint, state file, profile and `/etc` directory                |
-| `ZZ_SETUP_ROOT`, `ZZ_SETUP_UP`                                                                                               | set by `zz-setup` for its steps        | the checkout, and the workspaces this run brings up                                                   |
+| `ZZ_PROMPT_ANSWERS`                                                                                                          | `zz-prompt`, `zz-menu`                 | file of scripted answers, one line per prompt (tests, unattended demos)                                   |
+| `ZZ_SECRETS_FILE`                                                                                                            | `zz-persist -S`                        | the shared owner-only secrets file (default `/root/.zz-secrets.env`)                                      |
+| `ZZ_PROFILE_DIR`                                                                                                             | `zz-persist`, `zz-vars`                | where profile snippets are written (default `/etc/profile.d`)                                             |
+| `ZZ_SETUP_DIR`, `ZZ_SETUP_REF`, `ZZ_SETUP_URL_BASE`, `ZZ_SETUP_ENTRY`, `ZZ_SETUP_ENV_FILE`, `ZZ_SETUP_PROFILE`, `ZZ_ETC_DIR` | `zz-setup`                             | checkout location, ref, git host, entrypoint, state file, profile and `/etc` directory                    |
+| `ZZ_SETUP_ROOT`, `ZZ_SETUP_UP`                                                                                               | set by `zz-setup` for its steps        | the checkout, and the workspaces this run brings up                                                       |
 
 ## JSON, YAML, Kubernetes and feature tools
 
-| Script              | Purpose                                                                    |
-| ------------------- | -------------------------------------------------------------------------- |
-| `json`              | dispatch to `json-<subcommand>` (`load`, `validate`, `normalize`, `merge`) |
-| `json-load`         | load JSON from a file/URL, tag it with `$id`                               |
-| `json-validate`     | validate JSON against a (local/inferred/remote) JSON Schema                |
-| `json-normalize`    | sort JSON keys per schema + alphabetically, optional in-place write        |
-| `json-merge`        | recursively merge one JSON file into another (arrays deduped, unioned)     |
-| `json-render`       | fill the `${NAME}` placeholders of a JSON file, values JSON-escaped        |
-| `yaml`              | dispatch to `yaml-<subcommand>` (`merge`, `render`)                        |
-| `yaml-merge`        | recursively merge one YAML file into another (arrays deduped, unioned)     |
-| `yaml-render`       | fill the `${NAME}` placeholders of a YAML file (chart values, manifest)    |
-| `kube`              | dispatch to `kube-<subcommand>` (`apply`, `rollout`, `require`, ...)       |
-| `kube-progress`     | run a command, logging the pod status of a namespace while it works        |
-| `kube-diagnose`     | show what is stuck in a Kubernetes namespace                               |
-| `kube-teardown`     | uninstall a Helm release and delete its namespace                          |
-| `kube-service-port` | change the port of a Service's named port                                  |
-| `kube-require`      | check kubectl and helm, print the KUBECONFIG export for `eval`             |
-| `kube-rollout`      | wait for a Deployment rollout with progress and diagnostics                |
-| `kube-apply`        | render a manifest template (`yaml-render`) and `kubectl apply` it          |
-| `systemd-service`   | enable or disable systemd units and check they run                         |
-| `helm-repo`         | add and refresh Helm repositories, failing with a clear message            |
-| `helm-install`      | install or upgrade a Helm release with progress and diagnostics            |
-| `tf`                | run terraform under `sops exec-env` of `<dir>/secrets.sops.env`            |
-| `tf-tenant`         | dispatch to `tf-tenant-<subcommand>` (`init`, `plan`, `apply`, `output`, `set`) |
-| `tf-tenant-get`     | print the tenant to use: the argument, else the one stored by `set`        |
-| `ovh`               | signed OVH API call (curl + auth); credentials from `OVH_*`, off the command line |
-| `ovh-email-mxplan`  | dispatch to `ovh-email-mxplan-<subcommand>` (`service`, `account`)         |
-| `ovh-email-mxplan-service` | print the MX Plan service holding a domain                         |
-| `ovh-email-mxplan-account` | make sure an MX Plan mailbox exists (configures a free account)   |
-| `feature`           | dispatch to `feature-<subcommand>` (`install`, `configure`, `context`)     |
-| `feature-context`   | resolve a feature's source/target dirs from the calling script             |
-| `edit-script`       | copy an installed script locally and open it for editing                   |
-| `distribute-utils`  | copy `zz-*`/utility scripts into a project's local scripts directory       |
-| `feature-install`   | copy a feature's stubs/config/bin into a target, run `install-*.sh`        |
-| `feature-configure` | deploy a feature's stubs into the cwd (merging), run `configure-*.sh`      |
+| Script                     | Purpose                                                                           |
+| -------------------------- | --------------------------------------------------------------------------------- |
+| `json`                     | dispatch to `json-<subcommand>` (`load`, `validate`, `normalize`, `merge`)        |
+| `json-load`                | load JSON from a file/URL, tag it with `$id`                                      |
+| `json-validate`            | validate JSON against a (local/inferred/remote) JSON Schema                       |
+| `json-normalize`           | sort JSON keys per schema + alphabetically, optional in-place write               |
+| `json-merge`               | recursively merge one JSON file into another (arrays deduped, unioned)            |
+| `json-render`              | fill the `${NAME}` placeholders of a JSON file, values JSON-escaped               |
+| `yaml`                     | dispatch to `yaml-<subcommand>` (`merge`, `render`)                               |
+| `yaml-merge`               | recursively merge one YAML file into another (arrays deduped, unioned)            |
+| `yaml-render`              | fill the `${NAME}` placeholders of a YAML file (chart values, manifest)           |
+| `kube`                     | dispatch to `kube-<subcommand>` (`apply`, `rollout`, `require`, ...)              |
+| `kube-progress`            | run a command, logging the pod status of a namespace while it works               |
+| `kube-diagnose`            | show what is stuck in a Kubernetes namespace                                      |
+| `kube-teardown`            | uninstall a Helm release and delete its namespace                                 |
+| `kube-service-port`        | change the port of a Service's named port                                         |
+| `kube-require`             | check kubectl and helm, print the KUBECONFIG export for `eval`                    |
+| `kube-rollout`             | wait for a Deployment rollout with progress and diagnostics                       |
+| `kube-apply`               | render a manifest template (`yaml-render`) and `kubectl apply` it                 |
+| `systemd-service`          | enable or disable systemd units and check they run                                |
+| `helm-repo`                | add and refresh Helm repositories, failing with a clear message                   |
+| `helm-install`             | install or upgrade a Helm release with progress and diagnostics                   |
+| `tf`                       | run terraform under `sops exec-env` of `<dir>/secrets.sops.env`                   |
+| `tf-tenant`                | dispatch to `tf-tenant-<subcommand>` (`init`, `plan`, `apply`, `output`, `set`)   |
+| `tf-tenant-get`            | print the tenant to use: the argument, else the one stored by `set`               |
+| `ovh`                      | signed OVH API call (curl + auth); credentials from `OVH_*`, off the command line |
+| `ovh-email`                | dispatch to `ovh-email-<subcommand>` (`mxplan`)                                   |
+| `ovh-email-mxplan`         | dispatch to `ovh-email-mxplan-<subcommand>` (`service`, `account`)                |
+| `ovh-email-mxplan-service` | print the MX Plan service holding a domain                                        |
+| `ovh-email-mxplan-account` | make sure an MX Plan mailbox exists (configures a free account)                   |
+| `feature`                  | dispatch to `feature-<subcommand>` (`install`, `configure`, `context`)            |
+| `feature-context`          | resolve a feature's source/target dirs from the calling script                    |
+| `edit-script`              | copy an installed script locally and open it for editing                          |
+| `distribute-utils`         | copy `zz-*`/utility scripts into a project's local scripts directory              |
+| `feature-install`          | copy a feature's stubs/config/bin into a target, run `install-*.sh`               |
+| `feature-configure`        | deploy a feature's stubs into the cwd (merging), run `configure-*.sh`             |
 
 ## Workspaces
 
@@ -235,8 +237,8 @@ description and `peerDependencies` for the tools it calls), `README.md` and
 `test.bats`.
 
 ```sh
-npm test                          # every suite
-bats json-validate/test.bats      # one suite (bats-core, bats-assert/file/detik)
+npm test                     # every suite
+bats json-validate/test.bats # one suite (bats-core, bats-assert/file/detik)
 ```
 
 Adding a tool:

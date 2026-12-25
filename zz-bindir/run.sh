@@ -50,7 +50,7 @@ for dir in $PATH; do
     "" | "." | "$PWD" | */node_modules/.bin) continue ;;
     esac
     if [ "$dir" = "$skip" ]; then
-        zz-log n "Not installing into {U $dir}: it is skipped (-s)"
+        zz-log i "Not installing into {U $dir}: it is skipped (-s)"
         continue
     fi
     add_candidate "$dir"
