@@ -10,7 +10,7 @@ permissions:
 jobs:
   deepseek-review:
     timeout-minutes: 30
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     name: DeepSeek Code Review
     steps:
       - name: Acknowledge comment

@@ -17,7 +17,7 @@ concurrency:
 jobs:
   configure-github:
     name: Configure repository
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     # Secrets cannot be tested in an `if`, but an env var set from one can, at step level.
     env:

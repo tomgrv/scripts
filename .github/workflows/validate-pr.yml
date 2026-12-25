@@ -26,7 +26,7 @@ jobs:
     name: Validate PR
     # Drafts skip every check; they run when the pull request is marked ready for review.
     if: github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     env:
       GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
