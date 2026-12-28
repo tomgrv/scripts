@@ -4,8 +4,8 @@
 # Never set last_reviewed because a file was read; only an explicit human validation counts.
 version: 1
 governance_source:
-  repository: null # shared governance repository, to be designated by the decision-maker
-  status: missing
+  repository: perspikapps/deskale.perspikapps.fr
+  status: unverified
 chief_of_staff: 'agent role defined in prompts/chief-of-staff.md; instance and reporting channel not designated'
 documents:
   - path: .governance/prompts/chief-of-staff.md

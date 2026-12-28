@@ -23,7 +23,7 @@ concurrency:
 jobs:
   prefix-orphan-branches:
     name: Prefix orphan branches
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     steps:
       - name: Checkout
