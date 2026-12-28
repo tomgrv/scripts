@@ -142,7 +142,8 @@
     "bump-changelog",
     "bump-version",
     "ws-test",
-    "php-list-changed"
+    "php-list-changed",
+    "validate-names"
   ],
   "prettier": {
     "insertPragma": true,

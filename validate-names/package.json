@@ -1,0 +1,12 @@
+{
+    "name": "@tomgrv/scripts-validate-names",
+    "version": "6.10.0",
+    "description": "Validate names found in repo files against rules declared in a local config",
+    "bin": {
+        "validate-names": "run.sh"
+    },
+    "scripts": {
+        "test": "bats test.bats"
+    },
+    "private": true
+}

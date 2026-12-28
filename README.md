@@ -229,6 +229,7 @@ own, or installed from npm: `npm install --save-dev ./json-validate`.
 | `git-release-prod`          | finish a release/hotfix branch via Git Flow                              |
 | `git-unset`                 | unset all git config keys starting with a given prefix                   |
 | `php-list-changed`          | list PHP test parts (core/modules/packages) affected by a change         |
+| `validate-names`            | check names found in repo files against rules from a local config        |
 
 ## Contributing
 
