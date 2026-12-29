@@ -3,10 +3,7 @@
 name: 'Configure Agents'
 
 on:
-  schedule:
-    - cron: '30 4 * * 1'
   workflow_dispatch:
-
 permissions:
   contents: read
 
