@@ -2,17 +2,7 @@
 
 name: 'Split Monorepo'
 on:
-  push:
-    branches:
-      - main
-    tags:
-      - '*'
-  workflow_dispatch: null
-  workflow_run:
-    workflows:
-      - Release Prod
-    types:
-      - completed
+  workflow_dispatch:
 jobs:
   list-packages:
     name: List packages
