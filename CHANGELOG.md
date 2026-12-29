@@ -1,5 +1,17 @@
 # Changelog
 
+## 6.12.0 (2026-12-29)
+
+*Commits from: v6.11.0..HEAD*
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v6.11.0' into develop
+- update features (#130)
+- 👷 🔧 make Klicksplit workflows manual-only (#131)
+
 ## 6.11.0 (2026-12-28)
 
 *Commits from: v6.10.0..HEAD*
@@ -1272,5 +1284,6 @@ _Commits from: 1f8f641ab8346b0a06735380ec9553077d56304f..HEAD_
 
 
 
+
 ---
-*Generated on 2026-12-28 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*
+*Generated on 2026-12-29 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*

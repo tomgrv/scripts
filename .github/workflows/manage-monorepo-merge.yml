@@ -3,17 +3,6 @@
 name: Merge Monorepo
 on:
   workflow_dispatch:
-    inputs:
-      source-branch:
-        description: Source branch to degit from package repositories. Defaults to the source repository default branch.
-        required: false
-        default: ''
-        type: string
-      exclude-paths:
-        description: Comma-separated paths to remove after degit
-        required: false
-        default: .github,.devcontainer,.git
-        type: string
 jobs:
   list-packages:
     name: List packages
