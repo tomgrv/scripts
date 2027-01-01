@@ -28,7 +28,8 @@ instead (apt purges, so its configuration goes too), with the same
 With `-u <url>` it installs a downloaded binary instead, into the directory
 `zz-bindir` resolves: `[-a tar.gz|tgz|tar.xz|zip] [-b binpath] [-v version] [-s sha256]`;
 `{VERSION}`, `{OS}`, `{ARCH}` are expanded in `url`/`binpath`, and `sha256` is a
-hash or a JSON object keyed `<os>_<arch>`. This is what `zz-use` calls for the
+hash or a JSON object keyed `<os>_<arch>`. `url` may be keyed the same way, for
+releases whose asset names do not follow `{OS}`/`{ARCH}`. This is what `zz-use` calls for the
 tools it downloads.
 
 Several `<pkg>` may follow each other (`zz-install -m curl wget jq`); `<manager>=<name>` overrides apply to a single package. `<pkg>` is the default package name; append `<manager>=<name>` pairs where a `-f` upgrades every installed package first (apt update+upgrade, dnf/yum upgrade, zypper update...) and then installs; it cannot be combined with `-r` or `-u`.

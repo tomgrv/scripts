@@ -9,7 +9,8 @@
 #           brew=git-flow-avh pacman=gitflow-avh
 #   - or, with -u, as a downloaded binary put in the bin directory zz-bindir
 #     resolves. <url> and <binpath> may use {VERSION}, {OS} (uname -s,
-#     lowercased) and {ARCH} (amd64/arm64); <archive> is tar.gz|tgz|tar.xz|zip
+#     lowercased) and {ARCH} (amd64/arm64); <url> may also be a JSON object
+#     keyed "<os>_<arch>", for releases that name assets otherwise; <archive> is tar.gz|tgz|tar.xz|zip
 #     (anything else: the download is the binary); <sha256> is a hash or a
 #     JSON object keyed "<os>_<arch>", checked when given.
 
@@ -18,7 +19,7 @@
 # --- arguments
 eval "$(
     zz-args "Install a tool as a system package or a downloaded binary" "$0" "$@" <<help
-u url url Download URL (switches to binary install)
+u url url Download URL, or JSON object keyed <os>_<arch> (switches to binary install)
 a archive archive Archive type: tar.gz, tgz, tar.xz, zip (default: raw binary)
 b binpath binpath Binary path inside the archive (default: the tool name)
 v version version Value for {VERSION} in url/binpath
@@ -228,7 +229,17 @@ install_download() {
     *) arch=$(uname -m) ;;
     esac
 
-    download_url=$(expand_template "$url")
+    download_url=$url
+    case "$url" in
+    "{"*)
+        download_url=$(printf '%s' "$url" | jq -r --arg k "${os}_${arch}" '.[$k] // empty')
+        [ -n "$download_url" ] || {
+            zz-log e "No download URL for {Purple $pkg} on ${os}_${arch}"
+            return 1
+        }
+        ;;
+    esac
+    download_url=$(expand_template "$download_url")
     binary_path=$(expand_template "${binpath:-$pkg}")
 
     zz-log - "Downloading {Purple $pkg} from {U $download_url}"
