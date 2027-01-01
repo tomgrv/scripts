@@ -119,7 +119,7 @@ EOF2
     printf 'l:\n  - id: 2\n    v: z\n    w: c\n  - id: 3\n    v: d\n' >source.yaml
     run yaml-merge target.yaml source.yaml
     [ "$status" -eq 0 ]
-    [ "$(yq -o=json -I0 . target.yaml)" = '{"l":[{"id":1,"v":"a"},{"id":2,"v":"b","w":"c"},{"id":3,"v":"d"}]}' ]
+    [ "$(yq -o=json -I0 . target.yaml)" = '{"l":[{"id":1,"v":"a"},{"id":2,"v":"z","w":"c"},{"id":3,"v":"d"}]}' ]
 }
 
 @test "yaml-merge reconciles array objects by name when no id" {
@@ -164,7 +164,7 @@ EOF2
 @test "yaml-merge keeps target values on conflicts" {
     printf 'a: 1\nm: {k: 1}\nl: [1]\n' >target.yaml
     printf 'a: 2\nm: 3\nl: x\n' >source.yaml
-    run yaml-merge target.yaml source.yaml
+    run yaml-merge -k target.yaml source.yaml
     [ "$status" -eq 0 ]
     [ "$(yq -o=json -I0 . target.yaml)" = '{"a":1,"m":{"k":1},"l":[1]}' ]
 }
@@ -224,7 +224,7 @@ EOF2
 @test "yaml-merge keeps an explicit null target" {
     printf 'null\n' >target.yaml
     printf 'a: 1\n' >source.yaml
-    run yaml-merge target.yaml source.yaml
+    run yaml-merge -k target.yaml source.yaml
     [ "$status" -eq 0 ]
     [ "$(yq -o=json . target.yaml)" = "null" ]
 }
@@ -367,4 +367,21 @@ YAML
     run yaml-merge target.yaml source.yaml
     [ "$status" -eq 0 ]
     [ "$(yq '.big | length' target.yaml)" = "200000" ]
+}
+
+@test "yaml-merge lets the source win on conflicts by default" {
+    printf 'a: 1 # keep\nm: {k: 1, only: t}\nl: [1]\njobs:\nq: "x"\nkeep: 1\n' >target.yaml
+    printf 'a: 2\nm: {k: 2}\nl: x\njobs: {b: 1}\nq: null\n' >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(yq -o=json -I0 . target.yaml)" = '{"a":2,"m":{"k":2,"only":"t"},"l":"x","jobs":{"b":1},"q":null,"keep":1}' ]
+    grep -q '# keep' target.yaml
+}
+
+@test "yaml-merge leaves the target unchanged on an empty source" {
+    printf 'a: 1\n' >target.yaml
+    : >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(cat target.yaml)" = "a: 1" ]
 }

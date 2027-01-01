@@ -6,13 +6,14 @@ set -e
 eval $(
     zz-args "Merge 2 json files" $0 "$@" <<help
         t tabSize     tabSize   tab size for indentation
+        k -           keep      keep target values on conflicts (default: source wins)
         - target      target        Target JSON file to merge into
         - source      source        Source JSON file to merge from
 help
 )
 
 if [ -z "$target" ] || [ -z "$source" ]; then
-    zz-log e "Usage: json-merge <target> <source>"
+    zz-log e "Usage: json-merge [-k] <target> <source>"
     exit 1
 fi
 
@@ -45,7 +46,7 @@ fi
 
 zz-log i "Merging JSON from {U $source} into {U $target}..."
 
-jq 'def dedupe_ordered:
+jq --arg keep "${keep:-}" 'def dedupe_ordered:
   reduce .[] as $x ([]; if any(.[]; . == $x) then . else . + [$x] end);
 
 def merge($a; $b):
@@ -53,21 +54,25 @@ def merge($a; $b):
     (($a | keys_unsorted) + (($b | keys_unsorted) - ($a | keys_unsorted))) as $k_all
     | reduce $k_all[] as $k ({};
       .[$k] =
-        if ($a | has($k)) then
+        if ($a | has($k)) and ($b | has($k)) then
           if ($a[$k] | type) == "array" and ($b[$k] | type) == "array" then
             ($a[$k] + $b[$k]) | dedupe_ordered
           else
             merge($a[$k]; $b[$k])
           end
+        elif ($a | has($k)) then
+          $a[$k]
         else
           $b[$k]
         end
     )
-  else
+  elif $keep != "" then
     $a
+  else
+    $b
   end;
 
-merge(.; input)' $target $source >"$raw" && json-normalize -c -a -i -t ${tabSize:-4} -f local -l true <"$raw" 2>/dev/null >"$merged" && [ -s "$merged" ] && mv "$merged" $target && zz-log s "JSON merged successfully"
+input as $b | if $b == null then . else merge(.; $b) end' $target $source >"$raw" && json-normalize -c -a -i -t ${tabSize:-4} -f local -l true <"$raw" 2>/dev/null >"$merged" && [ -s "$merged" ] && mv "$merged" $target && zz-log s "JSON merged successfully"
 status=$?
 if [ $status -ne 0 ]; then
     zz-log e "Could not merge {U $source} into {U $target}, target left unchanged"

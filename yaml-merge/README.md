@@ -19,8 +19,13 @@ entry instead of duplicated. Elements with neither key are deduped by equality.
 ## Usage
 
 ```sh
-yaml-merge [-i indent] <target> <source>
+yaml-merge [-k] [-i indent] <target> <source>
 ```
+
+On conflicting values the **source wins**, which suits a git merge driver
+(`yaml-merge %A %B` takes "theirs"). This is a two-way merge: the common
+ancestor is not read, so a value changed only in the target is also replaced.
+`-k` keeps the target value instead (`feature-configure` uses it).
 
 By default, the target file's existing indentation is preserved (inferred from
 the smallest `key:` to child step). Use `-i`
@@ -51,7 +56,8 @@ bats test.bats
 - merges from stdin when source is `-`
 - unions and dedupes array values, recursively merges nested objects
 - keeps the target's comments, key order and flow style
-- keeps target values on scalar and type conflicts
+- lets the source win on conflicts by default, `-k` keeps target values
+- leaves the target unchanged on an empty source
 - keeps ambiguous source strings quoted: YAML 1.1 booleans in any case (`Y`, `NO`, `On`), base-60 numbers (`1:30`), numeric/null-looking text; ambiguous keys too, except `on`
 - round-trips escapes, quotes and special characters without changing the value
 - leaves the target's own quoting and block scalars untouched

@@ -6,13 +6,14 @@ set -e
 eval $(
     zz-args "Merge 2 yaml files" $0 "$@" <<help
         i indent      indent    indent size (default: 2)
+        k -           keep      keep target values on conflicts (default: source wins)
         - target      target        Target YAML file to merge into
         - source      source        Source YAML file to merge from
 help
 )
 
 if [ -z "$target" ] || [ -z "$source" ]; then
-    zz-log e "Usage: yaml-merge <target> <source>"
+    zz-log e "Usage: yaml-merge [-k] <target> <source>"
     exit 1
 fi
 
@@ -82,7 +83,7 @@ fi
 
 # Both values go through stdin (no argument size limit), and no pipeline into
 # yq: sh has no pipefail, so a jq failure there would report success.
-merged_json=$(printf '%s\n' "${target_json:-"{}"}" "${source_json:-null}" | jq -s '
+merged_json=$(printf '%s\n' "${target_json:-"{}"}" "${source_json:-null}" | jq -s --arg keep "${keep:-}" '
 def dedupe_ordered:
   reduce .[] as $x ([]; if any(.[]; . == $x) then . else . + [$x] end);
 
@@ -109,21 +110,26 @@ def merge($a; $b):
     (($a | keys_unsorted) + (($b | keys_unsorted) - ($a | keys_unsorted))) as $k_all
     | reduce $k_all[] as $k ({};
       .[$k] =
-        if ($a | has($k)) then
+        if ($a | has($k)) and ($b | has($k)) then
           if ($a[$k] | type) == "array" and ($b[$k] | type) == "array" then
             merge_arrays($a[$k]; $b[$k])
           else
             merge($a[$k]; $b[$k])
           end
+        elif ($a | has($k)) then
+          $a[$k]
         else
           $b[$k]
         end
     )
-  else
+  elif $keep != "" then
     $a
+  else
+    $b
   end;
 
-merge(.[0]; .[1])
+# An empty source reads as null: nothing to merge, not a value that wins.
+if .[1] == null then .[0] else merge(.[0]; .[1]) end
 ')
 printf '%s\n' "$merged_json" | yq -p=json -o=yaml -P . >"$tmp/merged"
 
@@ -138,8 +144,8 @@ yq -i \
 
 # jq only computes the merged values; overlay them onto the original target
 # (yq "merge files" idiom) so its comments, key order and flow/block styles
-# survive. The merged document is a superset of the target with the target's
-# values, so the overlay only extends arrays and adds keys.
+# survive. The merged document holds every key of the target, so the overlay
+# only changes values, extends arrays and adds keys.
 # See https://mikefarah.gitbook.io/yq/usage/tips-and-tricks
 if [ -n "$target_json" ]; then
     yq ea -I "$indent" 'select(fi == 0) * select(fi == 1)' "$target" "$tmp/merged" >"$tmp/merge"

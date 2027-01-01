@@ -126,3 +126,19 @@ teardown() {
     [ -f source.json ]
     [ "$(ls /tmp | wc -l)" -le "$before" ]
 }
+
+@test "json-merge lets the source win on conflicts by default" {
+    echo '{"a":1,"m":{"k":1,"only":2},"n":null}' >target.json
+    echo '{"a":2,"m":{"k":3},"n":{"b":1}}' >source.json
+    run json-merge target.json source.json
+    [ "$status" -eq 0 ]
+    [ "$(jq -cS . target.json)" = '{"a":2,"m":{"k":3,"only":2},"n":{"b":1}}' ]
+}
+
+@test "json-merge -k keeps the target values on conflicts" {
+    echo '{"a":1,"n":null}' >target.json
+    echo '{"a":2,"n":{"b":1},"c":3}' >source.json
+    run json-merge -k target.json source.json
+    [ "$status" -eq 0 ]
+    [ "$(jq -cS . target.json)" = '{"a":1,"c":3,"n":null}' ]
+}

@@ -121,7 +121,7 @@ if [ -d $source/stubs ]; then
     links=$(find "$source/stubs" -type l)
 
     # KEY directives run BEFORE the stubs are merged: json-merge and
-    # yaml-merge keep the value already in the target, so dropping a key first
+    # yaml-merge -k keep the value already in the target, so dropping a key first
     # is what lets the merge write the stub's current value in its place (a
     # fixed scalar), or leaves it gone when the stub no longer has the key.
     if printf '%s\n' "$directives" | grep -qE '^[[:space:]]*KEY([[:space:]]|$)'; then
@@ -200,7 +200,7 @@ if [ -d $source/stubs ]; then
         if [ "${dest##*.}" = "json" ]; then
 
             if [ -f $dest ]; then
-                json-merge -t ${tabSize:-4} $dest $file && how=merged || how=failed
+                json-merge -k -t ${tabSize:-4} $dest $file && how=merged || how=failed
             else
                 cp $file $dest && how=copied || how=failed
             fi
@@ -208,7 +208,7 @@ if [ -d $source/stubs ]; then
         elif [ "${dest##*.}" = "yaml" ] || [ "${dest##*.}" = "yml" ]; then
 
             if [ -f $dest ]; then
-                yaml-merge -i ${tabSize:-2} $dest $file && how=merged || how=failed
+                yaml-merge -k -i ${tabSize:-2} $dest $file && how=merged || how=failed
             else
                 cp $file $dest && how=copied || how=failed
             fi
