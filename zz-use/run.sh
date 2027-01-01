@@ -668,13 +668,13 @@ use_tools() {
         peers_pending=0
         if [ -n "$entry" ]; then
             apt_pkg=$(printf '%s' "$entry" | jq -r '.apt // empty')
-            url=$(printf '%s' "$entry" | jq -r '.url // empty')
+            url=$(printf '%s' "$entry" | jq -r '.url // empty | if type == "object" then tojson else . end')
 
             if [ -n "$apt_pkg" ]; then
                 install_package "$apt_pkg" || zz-log w "Could not install {Purple $apt_pkg} as a package"
             elif [ -n "$url" ]; then
                 # zz-install downloads, verifies and installs the binary
-                # (sha256: one hash, or an object keyed "<os>_<arch>").
+                # (url and sha256: one value, or an object keyed "<os>_<arch>").
                 set -- -u "$url"
                 for field in archive:a binpath:b version:v; do
                     val=$(printf '%s' "$entry" | jq -r ".${field%:*} // empty")

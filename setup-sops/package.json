@@ -1,0 +1,18 @@
+{
+  "name": "@tomgrv/scripts-setup-sops",
+  "version": "6.13.0",
+  "description": "Install sops (amd64/arm64)",
+  "bin": {
+    "setup-sops": "run.sh"
+  },
+  "scripts": {
+    "test": "bats test.bats"
+  },
+  "peerDependencies": {
+    "@tomgrv/scripts-zz-args": "*",
+    "@tomgrv/scripts-zz-colors": "*",
+    "@tomgrv/scripts-zz-install": "*",
+    "@tomgrv/scripts-zz-log": "*"
+  },
+  "private": true
+}

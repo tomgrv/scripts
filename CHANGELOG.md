@@ -1,5 +1,26 @@
 # Changelog
 
+## 6.13.0 (2027-01-01)
+
+*Commits from: v6.12.0..HEAD*
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v6.12.0' into develop
+### 📦 scripts-setup-sops changes
+
+#### Features
+
+- ✨ install sops on amd64 and arm64 (#135)
+
+### 📦 zz-install changes
+
+#### Bug Fixes
+
+- 🐛 download the right shellcheck and reviewdog builds on x86 and Arm (#136)
+
 ## 6.12.0 (2026-12-29)
 
 *Commits from: v6.11.0..HEAD*
@@ -1285,5 +1306,6 @@ _Commits from: 1f8f641ab8346b0a06735380ec9553077d56304f..HEAD_
 
 
 
+
 ---
-*Generated on 2026-12-29 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*
+*Generated on 2027-01-01 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*

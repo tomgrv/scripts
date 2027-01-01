@@ -26,7 +26,13 @@
     "reviewdog": {
         "archive": "tar.gz",
         "binpath": "reviewdog",
-        "url": "https://github.com/reviewdog/reviewdog/releases/latest/download/reviewdog_{OS}_{ARCH}.tar.gz"
+        "url": {
+            "linux_amd64": "https://github.com/reviewdog/reviewdog/releases/download/v{VERSION}/reviewdog_{VERSION}_Linux_x86_64.tar.gz",
+            "linux_arm64": "https://github.com/reviewdog/reviewdog/releases/download/v{VERSION}/reviewdog_{VERSION}_Linux_arm64.tar.gz",
+            "darwin_amd64": "https://github.com/reviewdog/reviewdog/releases/download/v{VERSION}/reviewdog_{VERSION}_Darwin_x86_64.tar.gz",
+            "darwin_arm64": "https://github.com/reviewdog/reviewdog/releases/download/v{VERSION}/reviewdog_{VERSION}_Darwin_arm64.tar.gz"
+        },
+        "version": "0.21.1"
     },
     "sha1sum": {
         "apt": "coreutils"
@@ -34,7 +40,12 @@
     "shellcheck": {
         "archive": "tar.xz",
         "binpath": "shellcheck-v{VERSION}/shellcheck",
-        "url": "https://github.com/koalaman/shellcheck/releases/download/v{VERSION}/shellcheck-v{VERSION}.{OS}.{ARCH}.tar.xz",
+        "url": {
+            "linux_amd64": "https://github.com/koalaman/shellcheck/releases/download/v{VERSION}/shellcheck-v{VERSION}.linux.x86_64.tar.xz",
+            "linux_arm64": "https://github.com/koalaman/shellcheck/releases/download/v{VERSION}/shellcheck-v{VERSION}.linux.aarch64.tar.xz",
+            "darwin_amd64": "https://github.com/koalaman/shellcheck/releases/download/v{VERSION}/shellcheck-v{VERSION}.darwin.x86_64.tar.xz",
+            "darwin_arm64": "https://github.com/koalaman/shellcheck/releases/download/v{VERSION}/shellcheck-v{VERSION}.darwin.aarch64.tar.xz"
+        },
         "version": "0.10.0"
     },
     "yq": {
