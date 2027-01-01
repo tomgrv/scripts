@@ -190,3 +190,19 @@ set_uid() {
     [[ "$output" == *"Checksum mismatch"* ]]
     rm -rf "$payload" "$bindir"
 }
+
+@test "zz-install -u picks the url keyed by <os>_<arch>" {
+    payload=$(mktemp)
+    printf '#!/bin/sh\necho downloaded\n' >"$payload"
+    bindir=$(mktemp -d)
+    os=$(uname -s | tr '[:upper:]' '[:lower:]')
+    printf '#!/bin/sh\ncase "$1" in -s) echo %s ;; -m) echo aarch64 ;; esac\n' "$os" >"$STUBS/uname"
+    chmod +x "$STUBS/uname"
+    run env PATH="$STUBS:$PATH" INSTALL_BIN_DIR="$bindir" zz-install -u "{\"${os}_arm64\":\"file://$payload\"}" fake-tool
+    [ "$status" -eq 0 ]
+    [ "$("$bindir/fake-tool")" = downloaded ]
+    run env PATH="$STUBS:$PATH" INSTALL_BIN_DIR="$bindir" zz-install -u "{\"${os}_amd64\":\"file://$payload\"}" fake-tool
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"No download URL"* ]]
+    rm -rf "$payload" "$bindir"
+}

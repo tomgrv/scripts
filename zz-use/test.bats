@@ -504,6 +504,19 @@ _sha_config() {
     rm -rf "$payload" "$cfg" "$bindir"
 }
 
+@test "zz-use passes a url keyed by <os>_<arch> to zz-install" {
+    _sha_payload
+    cfg=$(mktemp)
+    key="$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+    printf '{"fake-dl-tool":{"url":{"%s":"file://%s"},"archive":"raw"}}' "$key" "$payload" >"$cfg"
+    bindir=$(mktemp -d)
+    zz_use_bin=$(command -v zz-use)
+    run env ZZ_USE_CONFIG="$cfg" INSTALL_BIN_DIR="$bindir" PATH="$TEST_BIN:/usr/bin:/bin" "$zz_use_bin" fake-dl-tool
+    [ "$status" -eq 0 ]
+    [[ "$("$bindir/fake-dl-tool")" == "downloaded" ]]
+    rm -rf "$payload" "$cfg" "$bindir"
+}
+
 @test "zz-use rejects a download whose sha256 doesn't match" {
     _sha_payload
     _sha_config 0000000000000000000000000000000000000000000000000000000000000000

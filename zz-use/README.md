@@ -20,7 +20,8 @@ Declared in `package.json` `peerDependencies` (installed recursively,
 from the same origin/ref as the script when it ships them). npm packages
 a script only runs through `npx`/`zz-npx` go in `dependencies`, which
 `zz-use` ignores. `config/zz-use.json` entries may carry a `sha256` (a
-single hash, or an object keyed `<os>_<arch>`) verified before install.
+single hash, or an object keyed `<os>_<arch>`) verified before install. `url`
+may be keyed the same way.
 
 Environment: `ZZ_CACHE_TTL` (minutes, default 1440, `0` = never) sets
 when a cached archive for a mutable ref (branch, npm `latest`) is
