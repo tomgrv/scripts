@@ -153,6 +153,7 @@ own, or installed from npm: `npm install --save-dev ./json-validate`.
 | `systemd-service`          | enable or disable systemd units and check they run                                |
 | `helm-repo`                | add and refresh Helm repositories, failing with a clear message                   |
 | `helm-install`             | install or upgrade a Helm release with progress and diagnostics                   |
+| `setup-sops`               | install sops for this OS and CPU (amd64/arm64), checksum-verified                 |
 | `tf`                       | run terraform under `sops exec-env` of `<dir>/secrets.sops.env`                   |
 | `tf-tenant`                | dispatch to `tf-tenant-<subcommand>` (`init`, `plan`, `apply`, `output`, `set`)   |
 | `tf-tenant-get`            | print the tenant to use: the argument, else the one stored by `set`               |
