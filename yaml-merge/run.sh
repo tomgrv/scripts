@@ -74,7 +74,15 @@ target_json=$(yq -o=json . "$target")
 source_json=$(yq -o=json . "$source")
 grep -q '^[[:space:]]*[^#[:space:]]' "$target" || target_json=
 
-jq -n --argjson a "${target_json:-"{}"}" --argjson b "${source_json:-null}" '
+# Checked on the JSON view: a stdin source can only be read once.
+if [ "$(printf '%s\n' "$source_json" | jq -s length)" -gt 1 ]; then
+    zz-log e "Source file {U $source} holds several YAML documents, which is not supported"
+    exit 1
+fi
+
+# Both values go through stdin (no argument size limit), and no pipeline into
+# yq: sh has no pipefail, so a jq failure there would report success.
+merged_json=$(printf '%s\n' "${target_json:-"{}"}" "${source_json:-null}" | jq -s '
 def dedupe_ordered:
   reduce .[] as $x ([]; if any(.[]; . == $x) then . else . + [$x] end);
 
@@ -115,8 +123,9 @@ def merge($a; $b):
     $a
   end;
 
-merge($a; $b)
-' | yq -p=json -o=yaml -P . >"$tmp/merged"
+merge(.[0]; .[1])
+')
+printf '%s\n' "$merged_json" | yq -p=json -o=yaml -P . >"$tmp/merged"
 
 # Keep ambiguous JSON strings quoted; JSON/YAML transcoding otherwise renders
 # values such as "yes" as an unquoted scalar, which YAML 1.1 parsers read as a

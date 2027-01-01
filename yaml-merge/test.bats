@@ -351,3 +351,20 @@ YAML
     [ "$status" -ne 0 ]
     [[ "$output" == *"several YAML documents"* ]]
 }
+
+@test "yaml-merge rejects a multi-document source with a clear error" {
+    printf 'a: 1\n' >target.yaml
+    printf 'b: 2\n---\nc: 3\n' >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"several YAML documents"* ]]
+    [ "$(cat target.yaml)" = "a: 1" ]
+}
+
+@test "yaml-merge merges a source too large for a command-line argument" {
+    printf 'a: 1\n' >target.yaml
+    printf 'big: %s\n' "$(head -c 200000 /dev/zero | tr '\0' x)" >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(yq '.big | length' target.yaml)" = "200000" ]
+}

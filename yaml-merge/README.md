@@ -56,6 +56,8 @@ bats test.bats
 - round-trips escapes, quotes and special characters without changing the value
 - leaves the target's own quoting and block scalars untouched
 - infers the indent from nesting (not block-scalar bodies), including odd widths
-- rejects tab-indented and multi-document targets with a clear error
+- rejects tab-indented targets and multi-document targets or sources with a
+  clear error
+- merges a source larger than the command-line argument limit
 - fills an empty target from the source
 - preserves the target's indentation by default, honours `-i` otherwise
