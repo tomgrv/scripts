@@ -194,6 +194,7 @@
     "kube-rollout",
     "kube-apply",
     "systemd-service",
+    "setup-sops",
     "helm-repo",
     "helm-install",
     "tf",
