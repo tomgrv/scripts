@@ -142,3 +142,21 @@ teardown() {
     [ "$status" -eq 0 ]
     [ "$(jq -cS . target.json)" = '{"a":1,"c":3,"n":null}' ]
 }
+
+@test "json-merge -b merges three ways" {
+    echo '{"mine":1,"yours":1,"gone":1,"l":["a","b"]}' >base.json
+    echo '{"mine":2,"yours":1,"gone":1,"l":["a","b","c"]}' >target.json
+    echo '{"mine":1,"yours":3,"l":["b"]}' >source.json
+    run json-merge -b base.json target.json source.json
+    [ "$status" -eq 0 ]
+    [ "$(jq -cS . target.json)" = '{"l":["b","c"],"mine":2,"yours":3}' ]
+}
+
+@test "json-merge -b leaves the target untouched on an invalid ancestor" {
+    echo 'nope' >base.json
+    echo '{"k":1}' >target.json
+    echo '{"k":2}' >source.json
+    run json-merge -b base.json target.json source.json
+    [ "$status" -ne 0 ]
+    [ "$(cat target.json)" = '{"k":1}' ]
+}

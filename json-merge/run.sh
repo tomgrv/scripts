@@ -3,17 +3,19 @@ set -e
 
 . zz-colors
 
+keep= base=
 eval $(
     zz-args "Merge 2 json files" $0 "$@" <<help
         t tabSize     tabSize   tab size for indentation
         k -           keep      keep target values on conflicts (default: source wins)
+        b base        base      common ancestor file: three-way merge (git %O)
         - target      target        Target JSON file to merge into
         - source      source        Source JSON file to merge from
 help
 )
 
 if [ -z "$target" ] || [ -z "$source" ]; then
-    zz-log e "Usage: json-merge [-k] <target> <source>"
+    zz-log e "Usage: json-merge [-k] [-b base] <target> <source>"
     exit 1
 fi
 
@@ -44,9 +46,53 @@ if ! jq empty "$source" >/dev/null 2>&1; then
     exit 1
 fi
 
+# An empty ancestor (both sides added the file) reads as null.
+base_json=null
+if [ -n "$base" ]; then
+    if [ ! -f "$base" ] || ! base_json=$(jq -c -s 'if length > 1 then error("several values") else .[0] end' "$base" 2>/dev/null); then
+        zz-log e "Base file {U $base} is not a valid JSON"
+        exit 1
+    fi
+fi
+
 zz-log i "Merging JSON from {U $source} into {U $target}..."
 
-jq --arg keep "${keep:-}" 'def dedupe_ordered:
+jq --arg keep "$keep" --arg base "$base" --argjson o "$base_json" '
+# >>> merge3: three-way, $o is the common ancestor
+def match($list; $x):
+  (if ($x | type) == "object" then (if $x | has("id") then "id" elif $x | has("name") then "name" else null end) else null end) as $k
+  | [$list[] | select(if $k != null then type == "object" and has($k) and .[$k] == $x[$k] else . == $x end)]
+  | .[:1];
+
+# One side unchanged: take the other. A deletion wins only over an unchanged
+# value, so an edited value is never dropped. Real conflicts: source, or -k.
+def merge3($o; $a; $b):
+  if $a == $b or $b == $o then $a
+  elif $a == $o then $b
+  elif ($a | type) == "object" and ($b | type) == "object" then
+    (if ($o | type) == "object" then $o else {} end) as $oo
+    | reduce (($a | keys_unsorted) + (($b | keys_unsorted) - ($a | keys_unsorted)))[] as $k ({};
+        if ($a | has($k)) and ($b | has($k)) then
+          .[$k] = merge3($oo[$k]; $a[$k]; $b[$k])
+        else
+          (if $a | has($k) then $a[$k] else $b[$k] end) as $v
+          | if ($oo | has($k)) and $oo[$k] == $v then . else .[$k] = $v end
+        end)
+  elif ($a | type) == "array" and ($b | type) == "array" then
+    (if ($o | type) == "array" then $o else [] end) as $oa
+    | reduce (
+        ($a[] as $x | match($b; $x) as $y | match($oa; $x) as $z
+          | if ($y | length) > 0 then merge3($z[0]; $x; $y[0])
+            elif ($z | length) > 0 and $x == $z[0] then empty
+            else $x end),
+        ($b[] as $y | select(match($a; $y) | length == 0) | match($oa; $y) as $z
+          | select(($z | length) == 0 or $y != $z[0]) | $y)
+      ) as $v ([]; if any(.[]; . == $v) then . else . + [$v] end)
+  elif $keep != "" then $a
+  else $b
+  end;
+# <<< merge3
+def dedupe_ordered:
   reduce .[] as $x ([]; if any(.[]; . == $x) then . else . + [$x] end);
 
 def merge($a; $b):
@@ -72,7 +118,8 @@ def merge($a; $b):
     $b
   end;
 
-input as $b | if $b == null then . else merge(.; $b) end' $target $source >"$raw" && json-normalize -c -a -i -t ${tabSize:-4} -f local -l true <"$raw" 2>/dev/null >"$merged" && [ -s "$merged" ] && mv "$merged" $target && zz-log s "JSON merged successfully"
+input as $b
+| if $b == null then . elif $base != "" then merge3($o; .; $b) else merge(.; $b) end' $target $source >"$raw" && json-normalize -c -a -i -t ${tabSize:-4} -f local -l true <"$raw" 2>/dev/null >"$merged" && [ -s "$merged" ] && mv "$merged" $target && zz-log s "JSON merged successfully"
 status=$?
 if [ $status -ne 0 ]; then
     zz-log e "Could not merge {U $source} into {U $target}, target left unchanged"

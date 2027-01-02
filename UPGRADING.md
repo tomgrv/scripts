@@ -282,6 +282,7 @@ which nothing reads; delete it when touching those files.
 | Old                                        | New                                           |
 | ------------------------------------------ | --------------------------------------------- |
 | target wins on conflicting values          | source wins (what a git merge driver wants)   |
+| `yaml-merge %A %B` merge driver            | `yaml-merge -b %O %A %B` (same for JSON)      |
 | `json-merge <t> <s>` / `yaml-merge <t> <s>` to keep the target | `json-merge -k <t> <s>` / `yaml-merge -k <t> <s>` |
 
 Order: release `tomgrv/scripts` v7, then `tomgrv/devcontainer-features` (passes

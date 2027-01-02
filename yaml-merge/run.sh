@@ -3,17 +3,19 @@ set -e
 
 . zz-colors
 
+keep= base=
 eval $(
     zz-args "Merge 2 yaml files" $0 "$@" <<help
         i indent      indent    indent size (default: 2)
         k -           keep      keep target values on conflicts (default: source wins)
+        b base        base      common ancestor file: three-way merge (git %O)
         - target      target        Target YAML file to merge into
         - source      source        Source YAML file to merge from
 help
 )
 
 if [ -z "$target" ] || [ -z "$source" ]; then
-    zz-log e "Usage: yaml-merge [-k] <target> <source>"
+    zz-log e "Usage: yaml-merge [-k] [-b base] <target> <source>"
     exit 1
 fi
 
@@ -81,9 +83,57 @@ if [ "$(printf '%s\n' "$source_json" | jq -s length)" -gt 1 ]; then
     exit 1
 fi
 
+# An empty ancestor (both sides added the file) reads as null.
+base_json=
+if [ -n "$base" ]; then
+    if [ ! -f "$base" ]; then
+        zz-log e "Base file {U $base} not found"
+        exit 1
+    fi
+    base_json=$(yq -o=json . "$base")
+    if [ "$(printf '%s\n' "$base_json" | jq -s length)" -gt 1 ]; then
+        zz-log e "Base file {U $base} holds several YAML documents, which is not supported"
+        exit 1
+    fi
+fi
+
 # Both values go through stdin (no argument size limit), and no pipeline into
 # yq: sh has no pipefail, so a jq failure there would report success.
-merged_json=$(printf '%s\n' "${target_json:-"{}"}" "${source_json:-null}" | jq -s --arg keep "${keep:-}" '
+merged_json=$(printf '%s\n' "${target_json:-"{}"}" "${source_json:-null}" "${base_json:-null}" | jq -s --arg keep "$keep" --arg base "$base" '
+# >>> merge3: three-way, $o is the common ancestor
+def match($list; $x):
+  (if ($x | type) == "object" then (if $x | has("id") then "id" elif $x | has("name") then "name" else null end) else null end) as $k
+  | [$list[] | select(if $k != null then type == "object" and has($k) and .[$k] == $x[$k] else . == $x end)]
+  | .[:1];
+
+# One side unchanged: take the other. A deletion wins only over an unchanged
+# value, so an edited value is never dropped. Real conflicts: source, or -k.
+def merge3($o; $a; $b):
+  if $a == $b or $b == $o then $a
+  elif $a == $o then $b
+  elif ($a | type) == "object" and ($b | type) == "object" then
+    (if ($o | type) == "object" then $o else {} end) as $oo
+    | reduce (($a | keys_unsorted) + (($b | keys_unsorted) - ($a | keys_unsorted)))[] as $k ({};
+        if ($a | has($k)) and ($b | has($k)) then
+          .[$k] = merge3($oo[$k]; $a[$k]; $b[$k])
+        else
+          (if $a | has($k) then $a[$k] else $b[$k] end) as $v
+          | if ($oo | has($k)) and $oo[$k] == $v then . else .[$k] = $v end
+        end)
+  elif ($a | type) == "array" and ($b | type) == "array" then
+    (if ($o | type) == "array" then $o else [] end) as $oa
+    | reduce (
+        ($a[] as $x | match($b; $x) as $y | match($oa; $x) as $z
+          | if ($y | length) > 0 then merge3($z[0]; $x; $y[0])
+            elif ($z | length) > 0 and $x == $z[0] then empty
+            else $x end),
+        ($b[] as $y | select(match($a; $y) | length == 0) | match($oa; $y) as $z
+          | select(($z | length) == 0 or $y != $z[0]) | $y)
+      ) as $v ([]; if any(.[]; . == $v) then . else . + [$v] end)
+  elif $keep != "" then $a
+  else $b
+  end;
+# <<< merge3
 def dedupe_ordered:
   reduce .[] as $x ([]; if any(.[]; . == $x) then . else . + [$x] end);
 
@@ -129,7 +179,7 @@ def merge($a; $b):
   end;
 
 # An empty source reads as null: nothing to merge, not a value that wins.
-if .[1] == null then .[0] else merge(.[0]; .[1]) end
+if .[1] == null then .[0] elif $base != "" then merge3(.[2]; .[0]; .[1]) else merge(.[0]; .[1]) end
 ')
 printf '%s\n' "$merged_json" | yq -p=json -o=yaml -P . >"$tmp/merged"
 
@@ -142,14 +192,26 @@ yq -i \
     | (.. | key | select(tag == "!!str") | select(test("(?i)^(yes|no|true|false|off)$") or test("^[-+]?[0-9][0-9_]*(:[0-5]?[0-9])+(\\.[0-9_]*)?$"))) style="double"' \
     "$tmp/merged"
 
+# The overlay below cannot remove anything: list the keys a three-way merge
+# deleted. Arrays are replaced as a whole, so only maps are walked.
+gone=$(printf '%s\n' "${target_json:-null}" "$merged_json" | jq -s -c '
+def gone($a; $m):
+  if ($a | type) == "object" and ($m | type) == "object" then
+    ($a | keys_unsorted[]) as $k
+    | if $m | has($k) then [$k] + gone($a[$k]; $m[$k]) else [$k] end
+  else empty end;
+[gone(.[0]; .[1])]')
+
 # jq only computes the merged values; overlay them onto the original target
 # (yq "merge files" idiom) so its comments, key order and flow/block styles
-# survive. The merged document holds every key of the target, so the overlay
-# only changes values, extends arrays and adds keys.
+# survive. Keys deleted by the merge are removed afterwards.
 # See https://mikefarah.gitbook.io/yq/usage/tips-and-tricks
 if [ -n "$target_json" ]; then
     yq ea -I "$indent" 'select(fi == 0) * select(fi == 1)' "$target" "$tmp/merged" >"$tmp/merge"
 else
     yq -I "$indent" . "$tmp/merged" >"$tmp/merge"
+fi
+if [ "$gone" != "[]" ]; then
+    GONE=$gone yq -i 'delpaths(env(GONE))' "$tmp/merge"
 fi
 mv "$tmp/merge" "$target" && zz-log s "YAML merged successfully"

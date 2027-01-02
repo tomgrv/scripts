@@ -385,3 +385,51 @@ YAML
     [ "$status" -eq 0 ]
     [ "$(cat target.yaml)" = "a: 1" ]
 }
+
+@test "yaml-merge -b merges three ways" {
+    printf 'mine: 1\nyours: 1\nboth: 1\ndel_theirs: 1\ndel_ours: 1\nedited: 1\nl: [a, b]\nm: {k: 1}\n' >base.yaml
+    printf '# top\nmine: 2 # note\nyours: 1\nboth: 2\ndel_theirs: 1\nedited: 2\nl: [a, b, c]\nm: {k: 1}\n' >target.yaml
+    printf 'mine: 1\nyours: 3\nboth: 3\ndel_ours: 1\nl: [b, d]\n' >source.yaml
+    run yaml-merge -b base.yaml target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(yq -o=json -I0 . target.yaml)" = '{"mine":2,"yours":3,"both":3,"edited":2,"l":["b","c","d"]}' ]
+    grep -q '# note' target.yaml
+}
+
+@test "yaml-merge -b merges array items by id" {
+    printf 'l:\n  - {id: 1, v: a, w: a}\n  - {id: 2}\n' >base.yaml
+    printf 'l:\n  - {id: 1, v: b, w: a}\n  - {id: 2}\n' >target.yaml
+    printf 'l:\n  - {id: 1, v: a, w: b}\n' >source.yaml
+    run yaml-merge -b base.yaml target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(yq -o=json -I0 . target.yaml)" = '{"l":[{"id":1,"v":"b","w":"b"}]}' ]
+}
+
+@test "yaml-merge -b with an empty ancestor merges both additions" {
+    : >base.yaml
+    printf 'a: 1\nc: 1\n' >target.yaml
+    printf 'b: 2\nc: 2\n' >source.yaml
+    run yaml-merge -b base.yaml target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(yq -o=json -I0 . target.yaml)" = '{"a":1,"c":2,"b":2}' ]
+}
+
+@test "yaml-merge works as a git merge driver with the ancestor" {
+    git init -q -b main . && git config user.email t@t && git config user.name t
+    git config commit.gpgsign false
+    git config merge.yaml.driver 'yaml-merge -b %O %A %B'
+    echo '*.yaml merge=yaml' >.gitattributes
+    printf 'x: 1\ny: 1\n' >f.yaml
+    git add . && git commit -qm base
+    git checkout -qb other && printf 'x: 1\ny: 2\n' >f.yaml && git commit -qam theirs
+    git checkout -q main && printf 'x: 2\ny: 1\n' >f.yaml && git commit -qam ours
+    run git merge -q --no-edit other
+    [ "$status" -eq 0 ]
+    [ "$(cat f.yaml)" = $'x: 2\ny: 2' ]
+}
+
+@test "yaml-merge and json-merge share the same three-way merge" {
+    block() { sed -n '/>>> merge3/,/<<< merge3/p' "$BATS_TEST_DIRNAME/../$1/run.sh"; }
+    [ -n "$(block yaml-merge)" ]
+    [ "$(block yaml-merge)" = "$(block json-merge)" ]
+}
