@@ -1,5 +1,18 @@
 # Changelog
 
+## 7.0.0 (2027-01-02)
+
+*Commits from: v6.13.0..HEAD*
+
+### 💥 BREAKING CHANGES
+
+- 💥 🐛 source wins in merges, no more silent drop (#137)
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v6.13.0' into develop
+
 ## 6.13.0 (2027-01-01)
 
 *Commits from: v6.12.0..HEAD*
@@ -1307,5 +1320,6 @@ _Commits from: 1f8f641ab8346b0a06735380ec9553077d56304f..HEAD_
 
 
 
+
 ---
-*Generated on 2027-01-01 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*
+*Generated on 2027-01-02 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*
