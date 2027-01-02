@@ -7,7 +7,7 @@ keep= base=
 eval $(
     zz-args "Merge 2 json files" $0 "$@" <<help
         t tabSize     tabSize   tab size for indentation
-        k -           keep      keep target values on conflicts (default: source wins)
+        k -           keep      keep target values on conflicts, except "!!=x!!" source values
         b base        base      common ancestor file: three-way merge (git %O)
         - target      target        Target JSON file to merge into
         - source      source        Source JSON file to merge from
@@ -96,6 +96,32 @@ def merge3($o; $a; $b):
   else $b
   end;
 # <<< merge3
+# >>> forced: "!!=x!!" in a source wins even with -k; never used by three-way merges
+def marked: type == "string" and length >= 5 and startswith("!!=") and endswith("!!");
+def unwrap: walk(if marked then .[3:-2] | if test("^(true|false|-?(0|[1-9][0-9]*))$") then fromjson else . end else . end);
+def has_marker: any(..; marked);
+def itemkey: if type != "object" then null elif has("id") then "id" elif has("name") then "name" else null end;
+
+# The marked part of a source, with the id/name that places a list item.
+def forced:
+  if type == "object" then
+    itemkey as $k
+    | (if $k != null then {($k): (.[$k] | unwrap)} else {} end) + with_entries(select(.value | has_marker) | .value |= forced)
+  elif type == "array" then [.[] | select(has_marker) | if itemkey == null then unwrap else forced end]
+  else unwrap end;
+
+def force($r; $f):
+  if ($r | type) == "object" and ($f | type) == "object" then
+    reduce ($f | keys_unsorted[]) as $k ($r; .[$k] = force(.[$k]; $f[$k]))
+  elif ($r | type) == "array" and ($f | type) == "array" then
+    reduce $f[] as $x ($r;
+      ($x | itemkey) as $k
+      | ([to_entries[] | select(if $k != null then (.value | type == "object" and .[$k] == $x[$k]) else .value == $x end) | .key] | first) as $i
+      | if $i == null then . + [$x] else .[$i] = force(.[$i]; $x) end)
+  else $f
+  end;
+
+# <<< forced
 def dedupe_ordered:
   reduce .[] as $x ([]; if any(.[]; . == $x) then . else . + [$x] end);
 
@@ -123,7 +149,7 @@ def merge($a; $b):
   end;
 
 (try input catch null) as $b
-| if $b == null then . elif $base != "" then merge3($o; .; $b) else merge(.; $b) end' $target $source >"$raw" && json-normalize -c -a -i -t ${tabSize:-4} -f local -l true <"$raw" 2>/dev/null >"$merged" && [ -s "$merged" ] && mv "$merged" $target && zz-log s "JSON merged successfully"
+| if $b == null then . elif $base != "" then merge3($o; .; $b) else merge(.; $b | unwrap) | if $b | has_marker then force(.; $b | forced) else . end end' $target $source >"$raw" && json-normalize -c -a -i -t ${tabSize:-4} -f local -l true <"$raw" 2>/dev/null >"$merged" && [ -s "$merged" ] && mv "$merged" $target && zz-log s "JSON merged successfully"
 status=$?
 if [ $status -ne 0 ]; then
     zz-log e "Could not merge {U $source} into {U $target}, target left unchanged"

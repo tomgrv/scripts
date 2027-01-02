@@ -180,3 +180,11 @@ teardown() {
     [[ "$output" == *"cannot be combined"* ]]
     [ "$(cat target.json)" = '{"a": 1}' ]
 }
+
+@test "json-merge -k lets a \"!!=x!!\" source value win, unwrapped" {
+    echo '{"a":"!!=v7!!","b":"new"}' >source.json
+    echo '{"a":"v6","b":"mine"}' >target.json
+    run json-merge -k target.json source.json
+    [ "$status" -eq 0 ]
+    [ "$(jq -r '.a + " " + .b' target.json)" = "v7 mine" ]
+}

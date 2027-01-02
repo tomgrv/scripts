@@ -30,6 +30,12 @@ if [ ! -d $source ]; then
     exit 1
 fi
 
+# First copy of a JSON/YAML stub: no merge runs, so strip "!!=x!!" here.
+copy_stub() {
+    sed -E -e "s/([\"'])!!=(true|false|-?(0|[1-9][0-9]*))!!\1/\2/g" \
+        -e "s/([\"'])!!=(([^!]|![^!])*)!!\1/\1\2\1/g" "$1" >"$2"
+}
+
 # clean_key <file> <path>: drop one key from a JSON or YAML file (.clean KEY).
 # <path> is a JSON array of steps, handed to jq/yq as data and never evaluated:
 # a string is an object key, a number an array index, and an object such as
@@ -202,7 +208,7 @@ if [ -d $source/stubs ]; then
             if [ -f $dest ]; then
                 json-merge -k -t ${tabSize:-4} $dest $file && how=merged || how=failed
             else
-                cp $file $dest && how=copied || how=failed
+                copy_stub $file $dest && how=copied || how=failed
             fi
 
         elif [ "${dest##*.}" = "yaml" ] || [ "${dest##*.}" = "yml" ]; then
@@ -210,7 +216,7 @@ if [ -d $source/stubs ]; then
             if [ -f $dest ]; then
                 yaml-merge -k -i ${tabSize:-2} $dest $file && how=merged || how=failed
             else
-                cp $file $dest && how=copied || how=failed
+                copy_stub $file $dest && how=copied || how=failed
             fi
 
         else

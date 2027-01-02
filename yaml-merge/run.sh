@@ -7,7 +7,7 @@ keep= base=
 eval $(
     zz-args "Merge 2 yaml files" $0 "$@" <<help
         i indent      indent    indent size (default: 2)
-        k -           keep      keep target values on conflicts (default: source wins)
+        k -           keep      keep target values on conflicts, except "!!=x!!" source values
         b base        base      common ancestor file: three-way merge (git %O)
         - target      target        Target YAML file to merge into
         - source      source        Source YAML file to merge from
@@ -138,6 +138,32 @@ def merge3($o; $a; $b):
   else $b
   end;
 # <<< merge3
+# >>> forced: "!!=x!!" in a source wins even with -k; never used by three-way merges
+def marked: type == "string" and length >= 5 and startswith("!!=") and endswith("!!");
+def unwrap: walk(if marked then .[3:-2] | if test("^(true|false|-?(0|[1-9][0-9]*))$") then fromjson else . end else . end);
+def has_marker: any(..; marked);
+def itemkey: if type != "object" then null elif has("id") then "id" elif has("name") then "name" else null end;
+
+# The marked part of a source, with the id/name that places a list item.
+def forced:
+  if type == "object" then
+    itemkey as $k
+    | (if $k != null then {($k): (.[$k] | unwrap)} else {} end) + with_entries(select(.value | has_marker) | .value |= forced)
+  elif type == "array" then [.[] | select(has_marker) | if itemkey == null then unwrap else forced end]
+  else unwrap end;
+
+def force($r; $f):
+  if ($r | type) == "object" and ($f | type) == "object" then
+    reduce ($f | keys_unsorted[]) as $k ($r; .[$k] = force(.[$k]; $f[$k]))
+  elif ($r | type) == "array" and ($f | type) == "array" then
+    reduce $f[] as $x ($r;
+      ($x | itemkey) as $k
+      | ([to_entries[] | select(if $k != null then (.value | type == "object" and .[$k] == $x[$k]) else .value == $x end) | .key] | first) as $i
+      | if $i == null then . + [$x] else .[$i] = force(.[$i]; $x) end)
+  else $f
+  end;
+
+# <<< forced
 def dedupe_ordered:
   reduce .[] as $x ([]; if any(.[]; . == $x) then . else . + [$x] end);
 
@@ -183,7 +209,7 @@ def merge($a; $b):
   end;
 
 # An empty source reads as null: nothing to merge, not a value that wins.
-if .[1] == null then .[0] elif $base != "" then merge3(.[2]; .[0]; .[1]) else merge(.[0]; .[1]) end
+if .[1] == null then .[0] elif $base != "" then merge3(.[2]; .[0]; .[1]) else .[1] as $s | merge(.[0]; $s | unwrap) | if $s | has_marker then force(.; $s | forced) else . end end
 ')
 printf '%s\n' "$merged_json" | yq -p=json -o=yaml -P . >"$tmp/merged"
 

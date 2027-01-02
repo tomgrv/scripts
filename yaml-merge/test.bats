@@ -429,7 +429,7 @@ YAML
 }
 
 @test "yaml-merge and json-merge share the same three-way merge" {
-    block() { sed -n '/>>> merge3/,/<<< merge3/p' "$BATS_TEST_DIRNAME/../$1/run.sh"; }
+    block() { sed -n -e '/>>> merge3/,/<<< merge3/p' -e '/>>> forced/,/<<< forced/p' "$BATS_TEST_DIRNAME/../$1/run.sh"; }
     [ -n "$(block yaml-merge)" ]
     [ "$(block yaml-merge)" = "$(block json-merge)" ]
 }
@@ -441,4 +441,12 @@ YAML
     [ "$status" -ne 0 ]
     [[ "$output" == *"cannot be combined"* ]]
     [ "$(cat target.yaml)" = '{"a": 1}' ]
+}
+
+@test "yaml-merge -k lets a \"!!=x!!\" source value win, unwrapped and typed" {
+    printf 'ref: "!!=v7!!"\nt: "!!=30!!"\nnode: 24\n' >source.yml
+    printf 'ref: v6\nt: 5\nnode: 22\n' >target.yml
+    run yaml-merge -k target.yml source.yml
+    [ "$status" -eq 0 ]
+    [ "$(cat target.yml)" = "$(printf 'ref: v7\nt: 30\nnode: 22')" ]
 }
