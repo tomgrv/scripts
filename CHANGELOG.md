@@ -1,5 +1,16 @@
 # Changelog
 
+## 7.1.0 (2027-01-02)
+
+*Commits from: v7.0.0..HEAD*
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v7.0.0' into develop
+- 👷 🔥 remove Klicksplit token workflows (#134)
+
 ## 7.0.0 (2027-01-02)
 
 *Commits from: v6.13.0..HEAD*
@@ -1315,6 +1326,7 @@ _Commits from: 1f8f641ab8346b0a06735380ec9553077d56304f..HEAD_
 #### Other changes
 
 - install a script's config/ dir alongside it in the bin dir
+
 
 
 
