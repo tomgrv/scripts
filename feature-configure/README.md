@@ -27,6 +27,13 @@ saved, picks the variants:
   rules).
 - an unknown variant fails the run.
 
+## What an existing file keeps
+
+- `.github/workflows/*`: **nothing**. The stub replaces the file whole, since a
+  workflow is the feature's code and a merge would keep stale steps.
+- other JSON and YAML files: the values already there win, except where the stub
+  says `"!!=x!!"` (quoted, on one line), which writes `x`.
+
 ## `.clean` files
 
 A `.clean` file placed anywhere under a feature's `stubs/` directory lists

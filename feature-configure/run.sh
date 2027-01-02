@@ -32,6 +32,7 @@ fi
 
 # First copy of a JSON/YAML stub: no merge runs, so strip "!!=x!!" here.
 copy_stub() {
+    [ "$1" -ef "$2" ] && return 0 # the redirect would empty a dest linked to its stub
     sed -E -e "s/([\"'])!!=(true|false|-?(0|[1-9][0-9]*))!!\1/\2/g" \
         -e "s/([\"'])!!=(([^!]|![^!])*)!!\1/\1\2\1/g" "$1" >"$2"
 }
@@ -213,7 +214,10 @@ if [ -d $source/stubs ]; then
 
         elif [ "${dest##*.}" = "yaml" ] || [ "${dest##*.}" = "yml" ]; then
 
-            if [ -f $dest ]; then
+            # Workflows are the feature's code: replaced whole, so a fix reaches the repo.
+            if [ "${dest#.github/workflows/}" != "$dest" ]; then
+                copy_stub $file $dest && how=replaced || how=failed
+            elif [ -f $dest ]; then
                 yaml-merge -k -i ${tabSize:-2} $dest $file && how=merged || how=failed
             else
                 copy_stub $file $dest && how=copied || how=failed
