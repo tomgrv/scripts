@@ -119,7 +119,7 @@ EOF2
     printf 'l:\n  - id: 2\n    v: z\n    w: c\n  - id: 3\n    v: d\n' >source.yaml
     run yaml-merge target.yaml source.yaml
     [ "$status" -eq 0 ]
-    [ "$(yq -o=json -I0 . target.yaml)" = '{"l":[{"id":1,"v":"a"},{"id":2,"v":"b","w":"c"},{"id":3,"v":"d"}]}' ]
+    [ "$(yq -o=json -I0 . target.yaml)" = '{"l":[{"id":1,"v":"a"},{"id":2,"v":"z","w":"c"},{"id":3,"v":"d"}]}' ]
 }
 
 @test "yaml-merge reconciles array objects by name when no id" {
@@ -164,7 +164,7 @@ EOF2
 @test "yaml-merge keeps target values on conflicts" {
     printf 'a: 1\nm: {k: 1}\nl: [1]\n' >target.yaml
     printf 'a: 2\nm: 3\nl: x\n' >source.yaml
-    run yaml-merge target.yaml source.yaml
+    run yaml-merge -k target.yaml source.yaml
     [ "$status" -eq 0 ]
     [ "$(yq -o=json -I0 . target.yaml)" = '{"a":1,"m":{"k":1},"l":[1]}' ]
 }
@@ -224,7 +224,7 @@ EOF2
 @test "yaml-merge keeps an explicit null target" {
     printf 'null\n' >target.yaml
     printf 'a: 1\n' >source.yaml
-    run yaml-merge target.yaml source.yaml
+    run yaml-merge -k target.yaml source.yaml
     [ "$status" -eq 0 ]
     [ "$(yq -o=json . target.yaml)" = "null" ]
 }
@@ -350,4 +350,103 @@ YAML
     run yaml-merge target.yaml source.yaml
     [ "$status" -ne 0 ]
     [[ "$output" == *"several YAML documents"* ]]
+}
+
+@test "yaml-merge rejects a multi-document source with a clear error" {
+    printf 'a: 1\n' >target.yaml
+    printf 'b: 2\n---\nc: 3\n' >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"several YAML documents"* ]]
+    [ "$(cat target.yaml)" = "a: 1" ]
+}
+
+@test "yaml-merge merges a source too large for a command-line argument" {
+    printf 'a: 1\n' >target.yaml
+    printf 'big: %s\n' "$(head -c 200000 /dev/zero | tr '\0' x)" >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(yq '.big | length' target.yaml)" = "200000" ]
+}
+
+@test "yaml-merge lets the source win on conflicts by default" {
+    printf 'a: 1 # keep\nm: {k: 1, only: t}\nl: [1]\njobs:\nq: "x"\nkeep: 1\n' >target.yaml
+    printf 'a: 2\nm: {k: 2}\nl: x\njobs: {b: 1}\nq: null\n' >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(yq -o=json -I0 . target.yaml)" = '{"a":2,"m":{"k":2,"only":"t"},"l":"x","jobs":{"b":1},"q":null,"keep":1}' ]
+    grep -q '# keep' target.yaml
+}
+
+@test "yaml-merge leaves the target unchanged on an empty source" {
+    printf 'a: 1\n' >target.yaml
+    : >source.yaml
+    run yaml-merge target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(cat target.yaml)" = "a: 1" ]
+}
+
+@test "yaml-merge -b merges three ways" {
+    printf 'mine: 1\nyours: 1\nboth: 1\ndel_theirs: 1\ndel_ours: 1\nedited: 1\nl: [a, b]\nm: {k: 1}\n' >base.yaml
+    printf '# top\nmine: 2 # note\nyours: 1\nboth: 2\ndel_theirs: 1\nedited: 2\nl: [a, b, c]\nm: {k: 1}\n' >target.yaml
+    printf 'mine: 1\nyours: 3\nboth: 3\ndel_ours: 1\nl: [b, d]\n' >source.yaml
+    run yaml-merge -b base.yaml target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(yq -o=json -I0 . target.yaml)" = '{"mine":2,"yours":3,"both":3,"edited":2,"l":["b","c","d"]}' ]
+    grep -q '# note' target.yaml
+}
+
+@test "yaml-merge -b merges array items by id" {
+    printf 'l:\n  - {id: 1, v: a, w: a}\n  - {id: 2}\n' >base.yaml
+    printf 'l:\n  - {id: 1, v: b, w: a}\n  - {id: 2}\n' >target.yaml
+    printf 'l:\n  - {id: 1, v: a, w: b}\n' >source.yaml
+    run yaml-merge -b base.yaml target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(yq -o=json -I0 . target.yaml)" = '{"l":[{"id":1,"v":"b","w":"b"}]}' ]
+}
+
+@test "yaml-merge -b with an empty ancestor merges both additions" {
+    : >base.yaml
+    printf 'a: 1\nc: 1\n' >target.yaml
+    printf 'b: 2\nc: 2\n' >source.yaml
+    run yaml-merge -b base.yaml target.yaml source.yaml
+    [ "$status" -eq 0 ]
+    [ "$(yq -o=json -I0 . target.yaml)" = '{"a":1,"c":2,"b":2}' ]
+}
+
+@test "yaml-merge works as a git merge driver with the ancestor" {
+    git init -q -b main . && git config user.email t@t && git config user.name t
+    git config commit.gpgsign false
+    git config merge.yaml.driver 'yaml-merge -b %O %A %B'
+    echo '*.yaml merge=yaml' >.gitattributes
+    printf 'x: 1\ny: 1\n' >f.yaml
+    git add . && git commit -qm base
+    git checkout -qb other && printf 'x: 1\ny: 2\n' >f.yaml && git commit -qam theirs
+    git checkout -q main && printf 'x: 2\ny: 1\n' >f.yaml && git commit -qam ours
+    run git merge -q --no-edit other
+    [ "$status" -eq 0 ]
+    [ "$(cat f.yaml)" = $'x: 2\ny: 2' ]
+}
+
+@test "yaml-merge and json-merge share the same three-way merge" {
+    block() { sed -n -e '/>>> merge3/,/<<< merge3/p' -e '/>>> forced/,/<<< forced/p' "$BATS_TEST_DIRNAME/../$1/run.sh"; }
+    [ -n "$(block yaml-merge)" ]
+    [ "$(block yaml-merge)" = "$(block json-merge)" ]
+}
+
+@test "yaml-merge rejects -k with -b and leaves the target unchanged" {
+    echo '{"a": 1}' >target.yaml
+    echo '{"a": 2}' >source.yaml
+    run yaml-merge -k -b source.yaml target.yaml source.yaml
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"cannot be combined"* ]]
+    [ "$(cat target.yaml)" = '{"a": 1}' ]
+}
+
+@test "yaml-merge -k lets a \"!!=x!!\" source value win, unwrapped and typed" {
+    printf 'ref: "!!=v7!!"\nt: "!!=30!!"\nnode: 24\n' >source.yml
+    printf 'ref: v6\nt: 5\nnode: 22\n' >target.yml
+    run yaml-merge -k target.yml source.yml
+    [ "$status" -eq 0 ]
+    [ "$(cat target.yml)" = "$(printf 'ref: v7\nt: 30\nnode: 22')" ]
 }

@@ -278,6 +278,18 @@ EOF
     [ "$(jq -r '.own' data.json)" = "true" ]
 }
 
+@test "feature-configure replaces a workflow whole, strips !!= markers and leaves a linked stub intact" {
+    mkdir -p src/stubs/.github/workflows .github/workflows
+    printf 'name: CI\nref: "!!=v7!!"\n' >src/stubs/.github/workflows/ci.yml
+    printf 'name: Mine\nextra: 1\n' >.github/workflows/ci.yml
+    printf 'name: Linked\n' >src/stubs/.github/workflows/linked.yml
+    ln -s ../../src/stubs/.github/workflows/linked.yml .github/workflows/linked.yml
+    run feature-configure -s "$WORK_DIR/src" myfeature
+    [ "$status" -eq 0 ]
+    [ "$(cat .github/workflows/ci.yml)" = "$(printf 'name: CI\nref: "v7"')" ]
+    [ "$(cat src/stubs/.github/workflows/linked.yml)" = "name: Linked" ]
+}
+
 # --- YAML (needs mikefarah/yq, as yaml-merge does) -------------------------
 
 require_mikefarah_yq() {

@@ -276,3 +276,14 @@ grep -rn '"input"' --include=package.json --exclude-dir=node_modules . | grep -v
 
 Dead key found on the way: the `vps-*` steps declare `"outputs": {}` (plural),
 which nothing reads; delete it when touching those files.
+
+### 7.5 Fifth example: `json-merge` / `yaml-merge` precedence (scripts v7)
+
+| Old                                        | New                                           |
+| ------------------------------------------ | --------------------------------------------- |
+| target wins on conflicting values          | source wins (what a git merge driver wants)   |
+| `yaml-merge %A %B` merge driver            | `yaml-merge -b %O %A %B` (same for JSON)      |
+| `json-merge <t> <s>` / `yaml-merge <t> <s>` to keep the target | `json-merge -k <t> <s>` / `yaml-merge -k <t> <s>` |
+
+Order: release `tomgrv/scripts` v7, then `tomgrv/devcontainer-features` (passes
+`-k`, pins `ZZ_ORIGIN_REF=v7`). A v6 `json-merge` rejects `-k`.

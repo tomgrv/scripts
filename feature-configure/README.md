@@ -27,6 +27,13 @@ saved, picks the variants:
   rules).
 - an unknown variant fails the run.
 
+## What an existing file keeps
+
+- `.github/workflows/*`: **nothing**. The stub replaces the file whole, since a
+  workflow is the feature's code and a merge would keep stale steps.
+- other JSON and YAML files: the values already there win, except where the stub
+  says `"!!=x!!"` (quoted, on one line), which writes `x`.
+
 ## `.clean` files
 
 A `.clean` file placed anywhere under a feature's `stubs/` directory lists
@@ -43,7 +50,7 @@ KEY package.json ["lint-staged","legacy-glob"]
   on disk (e.g. it moved from tracked to `.gitignore`d).
 - `DEL <path>` — delete the file from disk and untrack it from git.
 - `KEY <file> <path>` — remove one key from a JSON or YAML file. The stub
-  merges (`json-merge`, `yaml-merge`) only ever add keys and keep the value
+  merges (`json-merge -k`, `yaml-merge -k`) only ever add keys and keep the value
   already in the target, so a key a stub renamed or dropped, or a scalar a stub
   fixed, would otherwise stay as it was in every consumer's file forever.
   `<path>` is a JSON array of steps, handed to `jq`/`yq` as data and never
