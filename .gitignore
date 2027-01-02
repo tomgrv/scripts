@@ -47,3 +47,23 @@ Homestead.yaml
 obj
 ## Gitversion
 VERSION
+!.env.sops
+!.env.example
+## Secrets
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+!*.pub
+keys.txt
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.example.tfvars
+.terraform/
+.netrc
+credentials.json
+service-account*.json
