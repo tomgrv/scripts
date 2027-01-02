@@ -19,7 +19,7 @@ entry instead of duplicated. Elements with neither key are deduped by equality.
 ## Usage
 
 ```sh
-yaml-merge [-k] [-b base] [-i indent] <target> <source>
+yaml-merge [-k | -b base] [-i indent] <target> <source>
 ```
 
 On conflicting values the **source wins**, which suits a git merge driver
@@ -27,7 +27,7 @@ On conflicting values the **source wins**, which suits a git merge driver
 makes the merge three-way: a value changed on one side only is kept, a deletion
 applies when the other side left the value unchanged, and only values changed on
 both sides conflict. Without `-b` the merge is two-way and only adds.
-`-k` keeps the target value instead (`feature-configure` uses it).
+`-k` (two-way only, not with `-b`) keeps the target value instead (`feature-configure` uses it).
 
 By default, the target file's existing indentation is preserved (inferred from
 the smallest `key:` to child step). Use `-i`

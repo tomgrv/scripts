@@ -15,7 +15,12 @@ help
 )
 
 if [ -z "$target" ] || [ -z "$source" ]; then
-    zz-log e "Usage: json-merge [-k] [-b base] <target> <source>"
+    zz-log e "Usage: json-merge [-k | -b base] <target> <source>"
+    exit 1
+fi
+
+if [ -n "$keep" ] && [ -n "$base" ]; then
+    zz-log e "-k and -b cannot be combined: a three-way merge is for git, where the source wins"
     exit 1
 fi
 
@@ -65,7 +70,7 @@ def match($list; $x):
   | .[:1];
 
 # One side unchanged: take the other. A deletion wins only over an unchanged
-# value, so an edited value is never dropped. Real conflicts: source, or -k.
+# value, so an edited value is never dropped. Real conflicts: source wins.
 def merge3($o; $a; $b):
   if $a == $b or $b == $o then $a
   elif $a == $o then $b
@@ -88,7 +93,6 @@ def merge3($o; $a; $b):
         ($b[] as $y | select(match($a; $y) | length == 0) | match($oa; $y) as $z
           | select(($z | length) == 0 or $y != $z[0]) | $y)
       ) as $v ([]; if any(.[]; . == $v) then . else . + [$v] end)
-  elif $keep != "" then $a
   else $b
   end;
 # <<< merge3

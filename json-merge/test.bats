@@ -171,3 +171,12 @@ teardown() {
     [ "$status" -eq 0 ]
     [ "$(jq -c . target.json)" = '{"a":1}' ]
 }
+
+@test "json-merge rejects -k with -b and leaves the target unchanged" {
+    echo '{"a": 1}' >target.json
+    echo '{"a": 2}' >source.json
+    run json-merge -k -b source.json target.json source.json
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"cannot be combined"* ]]
+    [ "$(cat target.json)" = '{"a": 1}' ]
+}

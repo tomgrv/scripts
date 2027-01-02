@@ -433,3 +433,12 @@ YAML
     [ -n "$(block yaml-merge)" ]
     [ "$(block yaml-merge)" = "$(block json-merge)" ]
 }
+
+@test "yaml-merge rejects -k with -b and leaves the target unchanged" {
+    echo '{"a": 1}' >target.yaml
+    echo '{"a": 2}' >source.yaml
+    run yaml-merge -k -b source.yaml target.yaml source.yaml
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"cannot be combined"* ]]
+    [ "$(cat target.yaml)" = '{"a": 1}' ]
+}

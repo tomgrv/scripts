@@ -10,7 +10,7 @@ and linked onto `PATH` as `json-merge`.
 ## Usage
 
 ```sh
-json-merge [-k] [-b base] [-t tabSize] <target> <source>
+json-merge [-k | -b base] [-t tabSize] <target> <source>
 ```
 
 On conflicting values the **source wins**, which suits a git merge driver
@@ -18,7 +18,7 @@ On conflicting values the **source wins**, which suits a git merge driver
 makes the merge three-way: a value changed on one side only is kept, a deletion
 applies when the other side left the value unchanged, and only values changed on
 both sides conflict. Without `-b` the merge is two-way and only adds.
-`-k` keeps the target value instead (`feature-configure` uses it).
+`-k` (two-way only, not with `-b`) keeps the target value instead (`feature-configure` uses it).
 
 ## Dependencies
 
