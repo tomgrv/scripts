@@ -30,6 +30,13 @@ if [ ! -d $source ]; then
     exit 1
 fi
 
+# First copy of a JSON/YAML stub: no merge runs, so strip "!!=x!!" here.
+copy_stub() {
+    [ "$1" -ef "$2" ] && return 0 # the redirect would empty a dest linked to its stub
+    sed -E -e "s/([\"'])!!=(true|false|-?(0|[1-9][0-9]*))!!\1/\2/g" \
+        -e "s/([\"'])!!=(([^!]|![^!])*)!!\1/\1\2\1/g" "$1" >"$2"
+}
+
 # clean_key <file> <path>: drop one key from a JSON or YAML file (.clean KEY).
 # <path> is a JSON array of steps, handed to jq/yq as data and never evaluated:
 # a string is an object key, a number an array index, and an object such as
@@ -121,7 +128,7 @@ if [ -d $source/stubs ]; then
     links=$(find "$source/stubs" -type l)
 
     # KEY directives run BEFORE the stubs are merged: json-merge and
-    # yaml-merge keep the value already in the target, so dropping a key first
+    # yaml-merge -k keep the value already in the target, so dropping a key first
     # is what lets the merge write the stub's current value in its place (a
     # fixed scalar), or leaves it gone when the stub no longer has the key.
     if printf '%s\n' "$directives" | grep -qE '^[[:space:]]*KEY([[:space:]]|$)'; then
@@ -200,17 +207,20 @@ if [ -d $source/stubs ]; then
         if [ "${dest##*.}" = "json" ]; then
 
             if [ -f $dest ]; then
-                json-merge -t ${tabSize:-4} $dest $file && how=merged || how=failed
+                json-merge -k -t ${tabSize:-4} $dest $file && how=merged || how=failed
             else
-                cp $file $dest && how=copied || how=failed
+                copy_stub $file $dest && how=copied || how=failed
             fi
 
         elif [ "${dest##*.}" = "yaml" ] || [ "${dest##*.}" = "yml" ]; then
 
-            if [ -f $dest ]; then
-                yaml-merge -i ${tabSize:-2} $dest $file && how=merged || how=failed
+            # Workflows are the feature's code: replaced whole, so a fix reaches the repo.
+            if [ "${dest#.github/workflows/}" != "$dest" ]; then
+                copy_stub $file $dest && how=replaced || how=failed
+            elif [ -f $dest ]; then
+                yaml-merge -k -i ${tabSize:-2} $dest $file && how=merged || how=failed
             else
-                cp $file $dest && how=copied || how=failed
+                copy_stub $file $dest && how=copied || how=failed
             fi
 
         else

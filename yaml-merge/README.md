@@ -19,8 +19,15 @@ entry instead of duplicated. Elements with neither key are deduped by equality.
 ## Usage
 
 ```sh
-yaml-merge [-i indent] <target> <source>
+yaml-merge [-k | -b base] [-i indent] <target> <source>
 ```
+
+On conflicting values the **source wins**, which suits a git merge driver
+(`yaml-merge -b %O %A %B` takes "theirs"). `-b` names the common ancestor and
+makes the merge three-way: a value changed on one side only is kept, a deletion
+applies when the other side left the value unchanged, and only values changed on
+both sides conflict. Without `-b` the merge is two-way and only adds.
+`-k` (two-way only, not with `-b`) keeps the target value instead (`feature-configure` uses it).
 
 By default, the target file's existing indentation is preserved (inferred from
 the smallest `key:` to child step). Use `-i`
@@ -51,11 +58,15 @@ bats test.bats
 - merges from stdin when source is `-`
 - unions and dedupes array values, recursively merges nested objects
 - keeps the target's comments, key order and flow style
-- keeps target values on scalar and type conflicts
+- lets the source win on conflicts by default, `-k` keeps target values
+- `-b` merges three ways
+- leaves the target unchanged on an empty source
 - keeps ambiguous source strings quoted: YAML 1.1 booleans in any case (`Y`, `NO`, `On`), base-60 numbers (`1:30`), numeric/null-looking text; ambiguous keys too, except `on`
 - round-trips escapes, quotes and special characters without changing the value
 - leaves the target's own quoting and block scalars untouched
 - infers the indent from nesting (not block-scalar bodies), including odd widths
-- rejects tab-indented and multi-document targets with a clear error
+- rejects tab-indented targets and multi-document targets or sources with a
+  clear error
+- merges a source larger than the command-line argument limit
 - fills an empty target from the source
 - preserves the target's indentation by default, honours `-i` otherwise

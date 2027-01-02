@@ -10,8 +10,15 @@ and linked onto `PATH` as `json-merge`.
 ## Usage
 
 ```sh
-json-merge [-t tabSize] <target> <source>
+json-merge [-k | -b base] [-t tabSize] <target> <source>
 ```
+
+On conflicting values the **source wins**, which suits a git merge driver
+(`json-merge -b %O %A %B` takes "theirs"). `-b` names the common ancestor and
+makes the merge three-way: a value changed on one side only is kept, a deletion
+applies when the other side left the value unchanged, and only values changed on
+both sides conflict. Without `-b` the merge is two-way and only adds.
+`-k` (two-way only, not with `-b`) keeps the target value instead (`feature-configure` uses it).
 
 ## Dependencies
 
@@ -31,3 +38,5 @@ bats test.bats
 - merges from stdin when source is `-`
 - unions and dedupes array values, recursively merges nested objects
 - `-t` sets the written indentation size
+- lets the source win on conflicts by default, `-k` keeps target values
+- `-b` merges three ways

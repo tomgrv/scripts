@@ -126,3 +126,65 @@ teardown() {
     [ -f source.json ]
     [ "$(ls /tmp | wc -l)" -le "$before" ]
 }
+
+@test "json-merge lets the source win on conflicts by default" {
+    echo '{"a":1,"m":{"k":1,"only":2},"n":null}' >target.json
+    echo '{"a":2,"m":{"k":3},"n":{"b":1}}' >source.json
+    run json-merge target.json source.json
+    [ "$status" -eq 0 ]
+    [ "$(jq -cS . target.json)" = '{"a":2,"m":{"k":3,"only":2},"n":{"b":1}}' ]
+}
+
+@test "json-merge -k keeps the target values on conflicts" {
+    echo '{"a":1,"n":null}' >target.json
+    echo '{"a":2,"n":{"b":1},"c":3}' >source.json
+    run json-merge -k target.json source.json
+    [ "$status" -eq 0 ]
+    [ "$(jq -cS . target.json)" = '{"a":1,"c":3,"n":null}' ]
+}
+
+@test "json-merge -b merges three ways" {
+    echo '{"mine":1,"yours":1,"gone":1,"l":["a","b"]}' >base.json
+    echo '{"mine":2,"yours":1,"gone":1,"l":["a","b","c"]}' >target.json
+    echo '{"mine":1,"yours":3,"l":["b"]}' >source.json
+    run json-merge -b base.json target.json source.json
+    [ "$status" -eq 0 ]
+    [ "$(jq -cS . target.json)" = '{"l":["b","c"],"mine":2,"yours":3}' ]
+}
+
+@test "json-merge -b leaves the target untouched on an invalid ancestor" {
+    echo 'nope' >base.json
+    echo '{"k":1}' >target.json
+    echo '{"k":2}' >source.json
+    run json-merge -b base.json target.json source.json
+    [ "$status" -ne 0 ]
+    [ "$(cat target.json)" = '{"k":1}' ]
+}
+
+@test "json-merge leaves the target unchanged on an empty source or stdin" {
+    echo '{"a":1}' >target.json
+    : >source.json
+    run json-merge target.json source.json
+    [ "$status" -eq 0 ]
+    [ "$(jq -c . target.json)" = '{"a":1}' ]
+    run sh -c ': | json-merge target.json -'
+    [ "$status" -eq 0 ]
+    [ "$(jq -c . target.json)" = '{"a":1}' ]
+}
+
+@test "json-merge rejects -k with -b and leaves the target unchanged" {
+    echo '{"a": 1}' >target.json
+    echo '{"a": 2}' >source.json
+    run json-merge -k -b source.json target.json source.json
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"cannot be combined"* ]]
+    [ "$(cat target.json)" = '{"a": 1}' ]
+}
+
+@test "json-merge -k lets a \"!!=x!!\" source value win, unwrapped" {
+    echo '{"a":"!!=v7!!","b":"new"}' >source.json
+    echo '{"a":"v6","b":"mine"}' >target.json
+    run json-merge -k target.json source.json
+    [ "$status" -eq 0 ]
+    [ "$(jq -r '.a + " " + .b' target.json)" = "v7 mine" ]
+}
