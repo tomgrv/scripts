@@ -160,3 +160,14 @@ teardown() {
     [ "$status" -ne 0 ]
     [ "$(cat target.json)" = '{"k":1}' ]
 }
+
+@test "json-merge leaves the target unchanged on an empty source or stdin" {
+    echo '{"a":1}' >target.json
+    : >source.json
+    run json-merge target.json source.json
+    [ "$status" -eq 0 ]
+    [ "$(jq -c . target.json)" = '{"a":1}' ]
+    run sh -c ': | json-merge target.json -'
+    [ "$status" -eq 0 ]
+    [ "$(jq -c . target.json)" = '{"a":1}' ]
+}

@@ -118,7 +118,7 @@ def merge($a; $b):
     $b
   end;
 
-input as $b
+(try input catch null) as $b
 | if $b == null then . elif $base != "" then merge3($o; .; $b) else merge(.; $b) end' $target $source >"$raw" && json-normalize -c -a -i -t ${tabSize:-4} -f local -l true <"$raw" 2>/dev/null >"$merged" && [ -s "$merged" ] && mv "$merged" $target && zz-log s "JSON merged successfully"
 status=$?
 if [ $status -ne 0 ]; then
